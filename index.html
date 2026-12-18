@@ -297,6 +297,7 @@ window.SpynetDB.openDatabase().catch(function(error) {
     console.error("Database error:", error);
     alert("Could not open shop database.");
 });
+
 function openPage(pageId) {
     document.getElementById("dashboard").style.display = "none";
 
@@ -309,6 +310,27 @@ function openPage(pageId) {
     if (pageId === "products") {
         loadProducts();
     }
+
+    if (pageId === "inventory") {
+        loadInventory();
+    }
+
+    if (pageId === "sales") {
+        loadSaleProducts();
+    }
+}
+
+    
+
+    
+        
+    
+
+    
+
+    
+        
+    
 
     if (pageId === "inventory") {
         loadInventory();
