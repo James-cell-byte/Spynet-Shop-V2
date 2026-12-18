@@ -369,10 +369,75 @@ async function loadProducts() {
                 " | Selling: MK " + product.sellingPrice +
                 " | Quantity: " + product.quantity;
 
-            item.appendChild(name);
-            item.appendChild(details);
-            list.appendChild(item);
-        });
+   item.appendChild(name);
+item.appendChild(details);
+const editButton = document.createElement("button");
+editButton.textContent = "Edit Product";
+
+editButton.onclick = async function() {
+    const newName = prompt("Enter product name:", product.name);
+    if (newName === null || newName.trim() === "") return;
+
+    const newBuyingPrice = prompt("Enter buying price:", product.buyingPrice);
+    if (newBuyingPrice === null) return;
+
+    const newSellingPrice = prompt("Enter selling price:", product.sellingPrice);
+    if (newSellingPrice === null) return;
+
+    const newQuantity = prompt("Enter quantity:", product.quantity);
+    if (newQuantity === null) return;
+
+    const updatedProduct = {
+        id: product.id,
+        name: newName.trim(),
+        buyingPrice: Number(newBuyingPrice),
+        sellingPrice: Number(newSellingPrice),
+        quantity: Number(newQuantity),
+        createdAt: product.createdAt
+    };
+
+    if (
+        !updatedProduct.name ||
+        updatedProduct.buyingPrice <= 0 ||
+        updatedProduct.sellingPrice <= 0 ||
+        !Number.isInteger(updatedProduct.quantity) ||
+        updatedProduct.quantity < 0
+    ) {
+        alert("Please enter valid product information.");
+        return;
+    }
+
+    try {
+        await window.SpynetDB.updateProduct(updatedProduct);
+        alert("Product updated successfully!");
+        await loadProducts();
+    } catch (error) {
+        alert("Could not update product: " + error);
+    }
+};
+
+item.appendChild(editButton);
+const deleteButton = document.createElement("button");
+deleteButton.textContent = "Delete Product";
+deleteButton.style.backgroundColor = "#dc3545";
+
+deleteButton.onclick = async function() {
+    if (confirm("Are you sure you want to delete " + product.name + "?")) {
+        try {
+            await window.SpynetDB.deleteProduct(product.id);
+            alert("Product deleted successfully!");
+            await loadProducts();
+        } catch (error) {
+            alert("Could not delete product: " + error);
+        }
+    }
+};
+
+item.appendChild(deleteButton);
+list.appendChild(item);         
+            
+            
+        
 
     } catch (error) {
         alert("Could not load products: " + error);
