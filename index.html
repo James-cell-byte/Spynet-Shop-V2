@@ -284,7 +284,10 @@ window.SpynetDB.openDatabase().catch(function(error) {
 if (pageId === "products") {
     loadProducts();
     }
-function goHome() {
+if (pageId === "inventory") {
+    loadInventory();
+}
+    function goHome() {
     document.querySelectorAll(".page").forEach(function(page) {
         page.style.display = "none";
     });
@@ -361,7 +364,34 @@ async function loadProducts() {
         alert("Could not load products: " + error);
     }
 }
+async function loadInventory() {
+    try {
+        const products = await window.SpynetDB.getProducts();
+        const list = document.getElementById("inventoryList");
 
+        list.innerHTML = "";
+
+        if (products.length === 0) {
+            list.textContent = "No inventory records found.";
+            return;
+        }
+
+        products.forEach(function(product) {
+            const item = document.createElement("div");
+            item.className = "card";
+
+            item.innerHTML =
+                "<h3>" + product.name + "</h3>" +
+                "<p>Available quantity: " + product.quantity + "</p>" +
+                "<p>Selling price: MK " + product.sellingPrice + "</p>";
+
+            list.appendChild(item);
+        });
+
+    } catch (error) {
+        alert("Inventory error: " + error);
+    }
+    }
 </script>
 
 </body>
