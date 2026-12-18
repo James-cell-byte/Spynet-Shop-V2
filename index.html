@@ -1,1 +1,249 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123d2b">
+<title>Spynet Shop</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f6f4;
+    color: #26352d;
+}
+
+header {
+    background: #123d2b;
+    color: white;
+    padding: 22px 18px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 25px;
+}
+
+header p {
+    margin: 7px 0 0;
+    color: #d2e6d8;
+}
+
+main {
+    max-width: 850px;
+    margin: auto;
+    padding: 18px;
+}
+
+.welcome {
+    margin-bottom: 20px;
+}
+
+.welcome h2 {
+    margin-bottom: 5px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.card {
+    background: white;
+    padding: 17px;
+    border-radius: 12px;
+    box-shadow: 0 2px 7px #00000010;
+}
+
+.card h3 {
+    font-size: 14px;
+    color: #64746a;
+    margin: 0 0 12px;
+}
+
+.number {
+    font-size: 25px;
+    font-weight: bold;
+    color: #123d2b;
+}
+
+.menu {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 22px;
+}
+
+button {
+    border: none;
+    border-radius: 9px;
+    padding: 15px 10px;
+    background: #176b45;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:active {
+    opacity: 0.8;
+}
+
+.secondary {
+    background: #e4eee8;
+    color: #123d2b;
+}
+
+.page {
+    display: none;
+    background: white;
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 12px;
+}
+
+.page h2 {
+    margin-top: 0;
+}
+
+.back {
+    margin-top: 15px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #718078;
+    font-size: 13px;
+}
+
+@media (max-width: 350px) {
+    .stats, .menu {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>SPYNET SHOP</h1>
+    <p>Shop Management System</p>
+</header>
+
+<main>
+
+    <section id="dashboard">
+        <div class="welcome">
+            <h2>Welcome to Spynet Shop</h2>
+            <p>Manage your shop from one place.</p>
+        </div>
+
+        <div class="stats">
+            <div class="card">
+                <h3>Total Products</h3>
+                <div class="number" id="totalProducts">0</div>
+            </div>
+
+            <div class="card">
+                <h3>Available Stock</h3>
+                <div class="number" id="totalStock">0</div>
+            </div>
+
+            <div class="card">
+                <h3>Today's Sales</h3>
+                <div class="number">MK 0</div>
+            </div>
+
+            <div class="card">
+                <h3>Today's Profit</h3>
+                <div class="number">MK 0</div>
+            </div>
+        </div>
+
+        <h3>Shop Management</h3>
+
+        <div class="menu">
+            <button onclick="openPage('products')">Manage Products</button>
+            <button onclick="openPage('inventory')">Manage Inventory</button>
+            <button onclick="openPage('sales')">Record Sale</button>
+            <button onclick="openPage('expenses')">Expenses</button>
+            <button onclick="openPage('reports')">Profit Reports</button>
+            <button onclick="openPage('settings')">Settings</button>
+        </div>
+    </section>
+
+    <section id="products" class="page">
+        <h2>Manage Products</h2>
+        <p>Add, edit and manage shop products.</p>
+        <button class="back" onclick="goHome()">Back to Dashboard</button>
+    </section>
+
+    <section id="inventory" class="page">
+        <h2>Shop Inventory</h2>
+        <p>View available stock and stock movements.</p>
+        <button class="back" onclick="goHome()">Back to Dashboard</button>
+    </section>
+
+    <section id="sales" class="page">
+        <h2>Record Sale</h2>
+        <p>Record shop sales and update stock.</p>
+        <button class="back" onclick="goHome()">Back to Dashboard</button>
+    </section>
+
+    <section id="expenses" class="page">
+        <h2>Shop Expenses</h2>
+        <p>Record and track business expenses.</p>
+        <button class="back" onclick="goHome()">Back to Dashboard</button>
+    </section>
+
+    <section id="reports" class="page">
+        <h2>Financial Reports</h2>
+        <p>View shop performance and profits.</p>
+        <button class="back" onclick="goHome()">Back to Dashboard</button>
+    </section>
+
+    <section id="settings" class="page">
+        <h2>Shop Settings</h2>
+        <p>Manage your shop application settings.</p>
+        <button class="back" onclick="goHome()">Back to Dashboard</button>
+    </section>
+
+</main>
+
+<footer>
+    SPYNET SHOP V2<br>
+    The future of farming is ours.
+</footer>
+
+<script>
+function openPage(pageId) {
+    document.getElementById("dashboard").style.display = "none";
+
+    document.querySelectorAll(".page").forEach(function(page) {
+        page.style.display = "none";
+    });
+
+    document.getElementById(pageId).style.display = "block";
+}
+
+function goHome() {
+    document.querySelectorAll(".page").forEach(function(page) {
+        page.style.display = "none";
+    });
+
+    document.getElementById("dashboard").style.display = "block";
+}
+</script>
+
+</body>
+</html>
+
