@@ -181,11 +181,43 @@ footer {
         </div>
     </section>
 
-    <section id="products" class="page">
-        <h2>Manage Products</h2>
-        <p>Add, edit and manage shop products.</p>
-        <button class="back" onclick="goHome()">Back to Dashboard</button>
-    </section>
+
+<section id="products" class="page">
+    <h2>Manage Products</h2>
+
+    <h3>Add New Product</h3>
+
+    <label>Product Name</label>
+    <input id="productName" type="text"
+           placeholder="Enter product name">
+
+    <label>Buying Price (MK)</label>
+    <input id="buyingPrice" type="number"
+           min="0" placeholder="Buying price">
+
+    <label>Selling Price (MK)</label>
+    <input id="sellingPrice" type="number"
+           min="0" placeholder="Selling price">
+
+    <label>Quantity</label>
+    <input id="productQuantity" type="number"
+           min="0" placeholder="Available quantity">
+
+    <button onclick="saveProduct()">Save Product</button>
+
+    <h3>Saved Products</h3>
+    <div id="productList">
+        No products added yet.
+    </div>
+
+    <button class="back" onclick="goHome()">
+        Back to Dashboard
+    </button>
+</section>
+
+    
+
+    
 
     <section id="inventory" class="page">
         <h2>Shop Inventory</h2>
