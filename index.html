@@ -223,9 +223,13 @@ footer {
     SPYNET SHOP V2<br>
     The future of farming is ours.
 </footer>
-
+<script src="./database.js"></script>
 <script>
-function openPage(pageId) {
+window.SpynetDB.openDatabase().catch(function(error) {
+    console.error("Database error:", error);
+    alert("Could not open shop database.");
+});
+    function openPage(pageId) {
     document.getElementById("dashboard").style.display = "none";
 
     document.querySelectorAll(".page").forEach(function(page) {
