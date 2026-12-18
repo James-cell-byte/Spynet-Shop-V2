@@ -2,10 +2,14 @@
 const DB_NAME = "SPYNET_SHOP_V2";
 const DB_VERSION = 1;
 
-let db;
+let db = null;
+let openingPromise = null;
 
 function openDatabase() {
-    return new Promise((resolve, reject) => {
+    if (db) return Promise.resolve(db);
+    if (openingPromise) return openingPromise;
+
+    openingPromise = new Promise((resolve, reject) => {
         const request = indexedDB.open(DB_NAME, DB_VERSION);
 
         request.onupgradeneeded = function(event) {
@@ -35,60 +39,100 @@ function openDatabase() {
 
         request.onsuccess = function(event) {
             db = event.target.result;
+
+            db.onversionchange = function() {
+                db.close();
+                db = null;
+                openingPromise = null;
+            };
+
             resolve(db);
         };
 
         request.onerror = function() {
+            openingPromise = null;
             reject(request.error);
+        };
+    });
+
+    return openingPromise;
+}
+
+async function getStoreReady() {
+    await openDatabase();
+    return db;
+}
+
+async function addProduct(product) {
+    const database = await getStoreReady();
+    const transaction = database.transaction("products", "readwrite");
+    const store = transaction.objectStore("products");
+
+    const request = store.add({
+        name: product.name,
+        buyingPrice: Number(product.buyingPrice),
+        sellingPrice: Number(product.sellingPrice),
+        quantity: Number(product.quantity),
+        createdAt: new Date().toISOString()
+    });
+
+    return new Promise((resolve, reject) => {
+        let productId;
+
+        request.onsuccess = () => {
+            productId = request.result;
+        };
+
+        transaction.oncomplete = () => {
+            resolve(productId);
+        };
+
+        transaction.onerror = () => {
+            reject(transaction.error);
+        };
+
+        transaction.onabort = () => {
+            reject(transaction.error || new Error("Saving was cancelled."));
         };
     });
 }
 
-function getStore(storeName, mode = "readonly") {
-    if (!db) {
-        throw new Error("Database is not ready.");
-    }
-
-    return db.transaction(storeName, mode)
-        .objectStore(storeName);
-}
-
-async function addProduct(product) {
-    const store = getStore("products", "readwrite");
-
-    return new Promise((resolve, reject) => {
-        const request = store.add({
-            name: product.name,
-            buyingPrice: Number(product.buyingPrice),
-            sellingPrice: Number(product.sellingPrice),
-            quantity: Number(product.quantity),
-            createdAt: new Date().toISOString()
-        });
-
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-    });
-}
-
 async function getProducts() {
-    const store = getStore("products");
+    const database = await getStoreReady();
+    const transaction = database.transaction("products", "readonly");
+    const request = transaction.objectStore("products").getAll();
 
     return new Promise((resolve, reject) => {
-        const request = store.getAll();
+        let products;
 
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+            products = request.result;
+        };
+
+        transaction.oncomplete = () => {
+            resolve(products || []);
+        };
+
+        transaction.onerror = () => {
+            reject(transaction.error);
+        };
+
+        transaction.onabort = () => {
+            reject(transaction.error || new Error("Reading was cancelled."));
+        };
     });
 }
 
 async function deleteProduct(id) {
-    const store = getStore("products", "readwrite");
+    const database = await getStoreReady();
+    const transaction = database.transaction("products", "readwrite");
+
+    transaction.objectStore("products").delete(Number(id));
 
     return new Promise((resolve, reject) => {
-        const request = store.delete(Number(id));
-
-        request.onsuccess = () => resolve(true);
-        request.onerror = () => reject(request.error);
+        transaction.oncomplete = () => resolve(true);
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error);
     });
 }
 
@@ -98,4 +142,6 @@ window.SpynetDB = {
     getProducts,
     deleteProduct
 };
+
+
 
