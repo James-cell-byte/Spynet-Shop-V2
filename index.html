@@ -272,7 +272,7 @@ window.SpynetDB.openDatabase().catch(function(error) {
     console.error("Database error:", error);
     alert("Could not open shop database.");
 });
-    function openPage(pageId) {
+function openPage(pageId) {
     document.getElementById("dashboard").style.display = "none";
 
     document.querySelectorAll(".page").forEach(function(page) {
@@ -280,13 +280,27 @@ window.SpynetDB.openDatabase().catch(function(error) {
     });
 
     document.getElementById(pageId).style.display = "block";
-}
-if (pageId === "products") {
-    loadProducts();
+
+    if (pageId === "products") {
+        loadProducts();
     }
-if (pageId === "inventory") {
-    loadInventory();
-}
+
+    if (pageId === "inventory") {
+        loadInventory();
+    }
+    }    
+    
+
+    
+    
+    
+
+    
+
+    
+    
+    
+
     function goHome() {
     document.querySelectorAll(".page").forEach(function(page) {
         page.style.display = "none";
