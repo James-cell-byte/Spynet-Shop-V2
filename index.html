@@ -236,11 +236,36 @@ footer {
         
     
 
-    <section id="sales" class="page">
-        <h2>Record Sale</h2>
-        <p>Record shop sales and update stock.</p>
-        <button class="back" onclick="goHome()">Back to Dashboard</button>
-    </section>
+    
+<section id="sales" class="page">
+    <h2>Record Sale</h2>
+    <p>Record shop sales and update stock.</p>
+
+    <button class="back" onclick="goHome()">Back to Dashboard</button>
+
+    <div class="card">
+        <h3>New Sale</h3>
+
+        <label>Select Product</label>
+        <select id="saleProduct">
+            <option value="">Select a product</option>
+        </select>
+
+        <label>Quantity Sold</label>
+        <input type="number" id="saleQuantity" min="1" placeholder="Enter quantity">
+
+        <p id="saleDetails">Select a product to see its price.</p>
+
+        <button onclick="calculateSale()">Calculate Sale</button>
+
+        <p id="saleTotal">Total: MK 0</p>
+    </div>
+</section>
+
+        
+        
+        
+    
 
     <section id="expenses" class="page">
         <h2>Shop Expenses</h2>
@@ -289,7 +314,10 @@ function openPage(pageId) {
         loadInventory();
     }
     }
-    
+if (pageId === "sales") {
+    loadSaleProducts();
+}    
+
 
     
         
@@ -492,6 +520,61 @@ async function loadInventory() {
         alert("Inventory error: " + error);
     }
     }
+
+async function loadSaleProducts() {
+    try {
+        const products = await window.SpynetDB.getProducts();
+        const select = document.getElementById("saleProduct");
+
+        select.innerHTML = '<option value="">Select a product</option>';
+
+        products.forEach(function(product) {
+            const option = document.createElement("option");
+            option.value = product.id;
+            option.textContent =
+                product.name + " — MK " + product.sellingPrice +
+                " (Stock: " + product.quantity + ")";
+            select.appendChild(option);
+        });
+
+    } catch (error) {
+        alert("Could not load sale products: " + error);
+    }
+}
+
+async function calculateSale() {
+    const products = await window.SpynetDB.getProducts();
+    const productId = Number(document.getElementById("saleProduct").value);
+    const quantity = Number(document.getElementById("saleQuantity").value);
+
+    const product = products.find(function(item) {
+        return item.id === productId;
+    });
+
+    if (!product) {
+        alert("Please select a product.");
+        return;
+    }
+
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+        alert("Please enter a valid quantity.");
+        return;
+    }
+
+    if (quantity > product.quantity) {
+        alert("Not enough stock available.");
+        return;
+    }
+
+    const total = product.sellingPrice * quantity;
+
+    document.getElementById("saleDetails").textContent =
+        product.name + " × " + quantity;
+
+    document.getElementById("saleTotal").textContent =
+        "Total: MK " + total;
+}
+
 </script>
 
 </body>
