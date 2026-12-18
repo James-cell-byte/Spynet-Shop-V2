@@ -135,13 +135,38 @@ async function deleteProduct(id) {
         transaction.onabort = () => reject(transaction.error);
     });
 }
+async function updateProduct(product) {
+    const database = await getStoreReady();
+    const transaction = database.transaction("products", "readwrite");
+    const store = transaction.objectStore("products");
 
+    store.put({
+        id: Number(product.id),
+        name: product.name,
+        buyingPrice: Number(product.buyingPrice),
+        sellingPrice: Number(product.sellingPrice),
+        quantity: Number(product.quantity),
+        createdAt: product.createdAt
+    });
+
+    return new Promise((resolve, reject) => {
+        transaction.oncomplete = () => resolve(true);
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error);
+    });
+}
 window.SpynetDB = {
     openDatabase,
     addProduct,
     getProducts,
-    deleteProduct
+    deleteProduct,
+    updateProduct
 };
+    
+    
+    
+    
+
 
 
 
