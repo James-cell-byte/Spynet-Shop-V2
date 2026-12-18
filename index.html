@@ -270,7 +270,9 @@ window.SpynetDB.openDatabase().catch(function(error) {
 
     document.getElementById(pageId).style.display = "block";
 }
-
+if (pageId === "products") {
+    loadProducts();
+    }
 function goHome() {
     document.querySelectorAll(".page").forEach(function(page) {
         page.style.display = "none";
