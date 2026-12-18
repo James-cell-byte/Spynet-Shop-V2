@@ -433,13 +433,18 @@ deleteButton.onclick = async function() {
     }
 };
 
+
+         
+            
 item.appendChild(deleteButton);
-list.appendChild(item);         
-            
-            
+list.appendChild(item);
+
+});
+
+} catch (error) {            
         
 
-    } catch (error) {
+    
         alert("Could not load products: " + error);
     }
 }
