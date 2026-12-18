@@ -278,6 +278,76 @@ function goHome() {
 
     document.getElementById("dashboard").style.display = "block";
 }
+
+async function saveProduct() {
+    const name = document.getElementById("productName").value.trim();
+    const buyingPrice = Number(document.getElementById("buyingPrice").value);
+    const sellingPrice = Number(document.getElementById("sellingPrice").value);
+    const quantity = Number(document.getElementById("productQuantity").value);
+
+    if (!name || buyingPrice <= 0 || sellingPrice <= 0 ||
+        !Number.isInteger(quantity) || quantity < 0) {
+        alert("Please enter valid product information.");
+        return;
+    }
+
+    try {
+        await window.SpynetDB.addProduct({
+            name: name,
+            buyingPrice: buyingPrice,
+            sellingPrice: sellingPrice,
+            quantity: quantity
+        });
+
+        alert("Product saved successfully!");
+
+        document.getElementById("productName").value = "";
+        document.getElementById("buyingPrice").value = "";
+        document.getElementById("sellingPrice").value = "";
+        document.getElementById("productQuantity").value = "";
+
+        await loadProducts();
+
+    } catch (error) {
+        alert("Could not save product: " + error);
+    }
+}
+
+async function loadProducts() {
+    try {
+        const products = await window.SpynetDB.getProducts();
+        const list = document.getElementById("productList");
+
+        list.innerHTML = "";
+
+        if (products.length === 0) {
+            list.textContent = "No products added yet.";
+            return;
+        }
+
+        products.forEach(function(product) {
+            const item = document.createElement("div");
+            item.className = "card";
+
+            const name = document.createElement("h3");
+            name.textContent = product.name;
+
+            const details = document.createElement("p");
+            details.textContent =
+                "Buying: MK " + product.buyingPrice +
+                " | Selling: MK " + product.sellingPrice +
+                " | Quantity: " + product.quantity;
+
+            item.appendChild(name);
+            item.appendChild(details);
+            list.appendChild(item);
+        });
+
+    } catch (error) {
+        alert("Could not load products: " + error);
+    }
+}
+
 </script>
 
 </body>
