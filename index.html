@@ -309,7 +309,16 @@ footer {
     <section id="reports" class="page">
     <h2>Spynet Shop Financial Reports</h2>
     <p>Monitor sales, costs, expenses and business profit.</p>
+<div class="card">
+    <h3>Report Period</h3>
 
+    <label>Select Period</label>
+    <select id="reportPeriod">
+        <option value="all">All Time</option>
+        <option value="month">This Month</option>
+        <option value="year">This Year</option>
+    </select>
+</div>
     <button class="back" onclick="goHome()">Back to Dashboard</button>
 
     <div class="card">
