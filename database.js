@@ -319,6 +319,40 @@ async function getSales() {
         };
     });
 }
+async function saveSettings(settings) {
+    const database = await getStoreReady();
+
+    const transaction = database.transaction("settings", "readwrite");
+    const store = transaction.objectStore("settings");
+
+    store.put({
+        id: "shopSettings",
+        shopName: settings.shopName,
+        ownerName: settings.ownerName,
+        shopPhone: settings.shopPhone,
+        reinvestment: Number(settings.reinvestment),
+        emergency: Number(settings.emergency),
+        businessExpenses: Number(settings.businessExpenses)
+    });
+
+    return new Promise((resolve, reject) => {
+        transaction.oncomplete = () => resolve(true);
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error);
+    });
+}
+
+async function getSettings() {
+    const database = await getStoreReady();
+
+    const transaction = database.transaction("settings", "readonly");
+    const request = transaction.objectStore("settings").get("shopSettings");
+
+    return new Promise((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+    });
+}
 window.SpynetDB = {
     openDatabase,
     addProduct,
@@ -327,9 +361,15 @@ window.SpynetDB = {
     updateProduct,
     recordSale,
     addExpense,
-    getExpenses,
-    getSales
+        getExpenses,
+    getSales,
+    saveSettings,
+    getSettings
 };
+    
+    
+    
+
     
     
     
