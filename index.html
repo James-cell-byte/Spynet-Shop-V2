@@ -431,8 +431,15 @@ function openPage(pageId) {
     document.getElementById("reportPeriod").onchange = function() {
         loadReports();
     };
+        }
+
+    if (pageId === "settings") {
+        loadSettings();
     }
-    }   
+}
+      
+  
+    
     
 
     
@@ -935,7 +942,71 @@ async function loadReports() {
         alert("Could not load financial reports: " + error.message);
     }
 }
+async function saveSettings() {
+    try {
+        const shopName = document.getElementById("shopName").value.trim();
+        const ownerName = document.getElementById("ownerName").value.trim();
+        const shopPhone = document.getElementById("shopPhone").value.trim();
 
+        const reinvestment = Number(document.getElementById("reinvestment").value);
+        const emergency = Number(document.getElementById("emergency").value);
+        const businessExpenses = Number(document.getElementById("businessExpenses").value);
+
+        if (!shopName || !ownerName) {
+            alert("Please enter the shop name and owner name.");
+            return;
+        }
+
+        if (
+            !Number.isFinite(reinvestment) ||
+            !Number.isFinite(emergency) ||
+            !Number.isFinite(businessExpenses) ||
+            reinvestment < 0 ||
+            emergency < 0 ||
+            businessExpenses < 0 ||
+            reinvestment + emergency + businessExpenses !== 100
+        ) {
+            alert("Profit allocation must total exactly 100%.");
+            return;
+        }
+
+        await window.SpynetDB.saveSettings({
+            shopName,
+            ownerName,
+            shopPhone,
+            reinvestment,
+            emergency,
+            businessExpenses
+        });
+
+        alert("Shop settings saved successfully!");
+
+    } catch (error) {
+        alert("Could not save settings: " + error.message);
+    }
+}
+
+async function loadSettings() {
+    try {
+        const settings = await window.SpynetDB.getSettings();
+
+        if (!settings) return;
+
+        document.getElementById("shopName").value = settings.shopName || "";
+        document.getElementById("ownerName").value = settings.ownerName || "";
+        document.getElementById("shopPhone").value = settings.shopPhone || "";
+
+        document.getElementById("reinvestment").value = settings.reinvestment;
+        document.getElementById("emergency").value = settings.emergency;
+        document.getElementById("businessExpenses").value = settings.businessExpenses;
+
+        } catch (error) {
+        alert("Could not load settings: " + error.message);
+    }
+}
+        
+    
+            
     
         
         
