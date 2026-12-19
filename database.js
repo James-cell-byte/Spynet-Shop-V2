@@ -1,6 +1,6 @@
 
 const DB_NAME = "SPYNET_SHOP_V2";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let db = null;
 let openingPromise = null;
@@ -155,13 +155,93 @@ async function updateProduct(product) {
         transaction.onabort = () => reject(transaction.error);
     });
 }
+async function recordSale(productId, quantity) {
+    const database = await getStoreReady();
+
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(
+            ["products", "sales"],
+            "readwrite"
+        );
+
+        const productStore = transaction.objectStore("products");
+        const salesStore = transaction.objectStore("sales");
+
+        let savedSale;
+
+        const request = productStore.get(Number(productId));
+
+        request.onsuccess = function() {
+            const product = request.result;
+
+            if (!product) {
+                transaction.abort();
+                reject(new Error("Product not found."));
+                return;
+            }
+
+            const soldQuantity = Number(quantity);
+
+            if (!Number.isInteger(soldQuantity) || soldQuantity <= 0) {
+                transaction.abort();
+                reject(new Error("Invalid sale quantity."));
+                return;
+            }
+
+            if (soldQuantity > product.quantity) {
+                transaction.abort();
+                reject(new Error("Insufficient stock."));
+                return;
+            }
+
+            const total = product.sellingPrice * soldQuantity;
+            const profit = (product.sellingPrice - product.buyingPrice) * soldQuantity;
+
+            product.quantity -= soldQuantity;
+
+            productStore.put(product);
+
+            savedSale = {
+                productId: product.id,
+                productName: product.name,
+                quantity: soldQuantity,
+                buyingPrice: product.buyingPrice,
+                sellingPrice: product.sellingPrice,
+                total: total,
+                profit: profit,
+                date: new Date().toISOString()
+            };
+
+            salesStore.add(savedSale);
+        };
+
+        transaction.oncomplete = function() {
+            resolve(savedSale);
+        };
+
+        transaction.onerror = function() {
+            reject(transaction.error);
+        };
+
+        transaction.onabort = function() {
+            reject(transaction.error || new Error("Sale was cancelled."));
+        };
+    });
+}
 window.SpynetDB = {
     openDatabase,
     addProduct,
     getProducts,
     deleteProduct,
-    updateProduct
+    updateProduct,
+    recordSale
 };
+    
+    
+    
+    
+    
+
     
     
     
