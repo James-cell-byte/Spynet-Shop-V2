@@ -564,38 +564,96 @@ async function loadSaleProducts() {
     }
 }
 
+
 async function calculateSale() {
-    const products = await window.SpynetDB.getProducts();
-    const productId = Number(document.getElementById("saleProduct").value);
-    const quantity = Number(document.getElementById("saleQuantity").value);
+    try {
+        const products = await window.SpynetDB.getProducts();
 
-    const product = products.find(function(item) {
-        return item.id === productId;
-    });
+        const productId = Number(
+            document.getElementById("saleProduct").value
+        );
 
-    if (!product) {
-        alert("Please select a product.");
-        return;
+        const quantity = Number(
+            document.getElementById("saleQuantity").value
+        );
+
+        const product = products.find(function(item) {
+            return item.id === productId;
+        });
+
+        if (!product) {
+            alert("Please select a product.");
+            return;
+        }
+
+        if (!Number.isInteger(quantity) || quantity <= 0) {
+            alert("Please enter a valid quantity.");
+            return;
+        }
+
+        if (quantity > product.quantity) {
+            alert("Not enough stock available.");
+            return;
+        }
+
+        // Save the sale and automatically reduce stock
+        const sale = await window.SpynetDB.recordSale(
+            productId,
+            quantity
+        );
+
+        document.getElementById("saleDetails").textContent =
+            sale.productName + " × " + sale.quantity;
+
+        document.getElementById("saleTotal").textContent =
+            "Total received: MK " + sale.total +
+            " | Profit: MK " + sale.profit;
+
+        alert("Sale recorded successfully!");
+
+        // Refresh available products and stock
+        await loadSaleProducts();
+
+        document.getElementById("saleQuantity").value = "";
+
+    } catch (error) {
+        alert("Sale failed: " + error.message);
     }
-
-    if (!Number.isInteger(quantity) || quantity <= 0) {
-        alert("Please enter a valid quantity.");
-        return;
-    }
-
-    if (quantity > product.quantity) {
-        alert("Not enough stock available.");
-        return;
-    }
-
-    const total = product.sellingPrice * quantity;
-
-    document.getElementById("saleDetails").textContent =
-        product.name + " × " + quantity;
-
-    document.getElementById("saleTotal").textContent =
-        "Total: MK " + total;
 }
+
+    
+
+    
+    
+
+    
+    
+    
+
+    
+        
+        
+    
+
+    
+        
+        
+
+
+    
+        
+        
+    
+
+    
+
+
+    
+        
+
+    
+        
+
 
 </script>
 
