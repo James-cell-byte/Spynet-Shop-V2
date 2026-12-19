@@ -403,11 +403,54 @@ footer {
 </footer>
 <script src="./database.js"></script>
 <script>
-window.SpynetDB.openDatabase().catch(function(error) {
+window.SpynetDB.openDatabase().then(function() {
+    loadDashboard();
+}).catch(function(error) {
     console.error("Database error:", error);
     alert("Could not open shop database.");
 });
+    
+    
+async function loadDashboard() {
+    try {
+        const products = await window.SpynetDB.getProducts();
+        const sales = await window.SpynetDB.getSales();
 
+        const today = new Date().toDateString();
+
+        const todaySales = sales.filter(function(sale) {
+            return new Date(sale.date).toDateString() === today;
+        });
+
+        let totalStock = 0;
+        let salesRevenue = 0;
+        let grossProfit = 0;
+
+        products.forEach(function(product) {
+            totalStock += Number(product.quantity);
+        });
+
+        todaySales.forEach(function(sale) {
+            salesRevenue += Number(sale.total);
+            grossProfit += Number(sale.profit);
+        });
+
+        document.getElementById("totalProducts").textContent =
+            products.length;
+
+        document.getElementById("totalStock").textContent =
+            totalStock;
+
+        document.getElementById("todaySales").textContent =
+            "MK " + salesRevenue.toLocaleString();
+
+        document.getElementById("todayProfit").textContent =
+            "MK " + grossProfit.toLocaleString();
+
+    } catch (error) {
+        alert("Could not load dashboard: " + error.message);
+    }
+            }
 function openPage(pageId) {
     document.getElementById("dashboard").style.display = "none";
 
@@ -550,7 +593,15 @@ function openPage(pageId) {
     });
 
     document.getElementById("dashboard").style.display = "block";
-}
+
+    loadDashboard();
+    }
+    
+        
+
+
+    
+
 
 async function saveProduct() {
     const name = document.getElementById("productName").value.trim();
@@ -573,7 +624,7 @@ async function saveProduct() {
         });
 
         alert("Product saved successfully!");
-
+await loadDashboard();
         document.getElementById("productName").value = "";
         document.getElementById("buyingPrice").value = "";
         document.getElementById("sellingPrice").value = "";
@@ -788,6 +839,7 @@ async function calculateSale() {
 
         alert("Sale recorded successfully!");
 
+       await loadDashboard();
         // Refresh available products and stock
         await loadSaleProducts();
 
