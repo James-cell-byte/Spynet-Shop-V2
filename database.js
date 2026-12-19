@@ -228,14 +228,84 @@ async function recordSale(productId, quantity) {
         };
     });
 }
+
+async function addExpense(expense) {
+    const database = await getStoreReady();
+
+    const transaction = database.transaction("expenses", "readwrite");
+    const store = transaction.objectStore("expenses");
+
+    const request = store.add({
+        description: expense.description,
+        amount: Number(expense.amount),
+        date: new Date().toISOString()
+    });
+
+    return new Promise((resolve, reject) => {
+        let expenseId;
+
+        request.onsuccess = function() {
+            expenseId = request.result;
+        };
+
+        transaction.oncomplete = function() {
+            resolve(expenseId);
+        };
+
+        transaction.onerror = function() {
+            reject(transaction.error);
+        };
+
+        transaction.onabort = function() {
+            reject(transaction.error || new Error("Saving expense was cancelled."));
+        };
+    });
+}
+
+async function getExpenses() {
+    const database = await getStoreReady();
+
+    const transaction = database.transaction("expenses", "readonly");
+    const request = transaction.objectStore("expenses").getAll();
+
+    return new Promise((resolve, reject) => {
+        let expenses;
+
+        request.onsuccess = function() {
+            expenses = request.result;
+        };
+
+        transaction.oncomplete = function() {
+            resolve(expenses || []);
+        };
+
+        transaction.onerror = function() {
+            reject(transaction.error);
+        };
+
+        transaction.onabort = function() {
+            reject(transaction.error || new Error("Reading expenses was cancelled."));
+        };
+    });
+}
+
 window.SpynetDB = {
     openDatabase,
     addProduct,
     getProducts,
     deleteProduct,
     updateProduct,
-    recordSale
+    recordSale,
+    addExpense,
+    getExpenses
 };
+    
+    
+    
+    
+    
+    
+
     
     
     
