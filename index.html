@@ -821,10 +821,47 @@ async function loadExpenses() {
     }
 }
     
+
 async function loadReports() {
     try {
-        const sales = await window.SpynetDB.getSales();
-        const expenses = await window.SpynetDB.getExpenses();
+        const allSales = await window.SpynetDB.getSales();
+        const allExpenses = await window.SpynetDB.getExpenses();
+
+        const period = document.getElementById("reportPeriod").value;
+        const now = new Date();
+
+        function isInSelectedPeriod(dateValue) {
+            const date = new Date(dateValue);
+
+            if (isNaN(date.getTime())) {
+                return false;
+            }
+
+            if (period === "all") {
+                return true;
+            }
+
+            if (period === "month") {
+                return (
+                    date.getMonth() === now.getMonth() &&
+                    date.getFullYear() === now.getFullYear()
+                );
+            }
+
+            if (period === "year") {
+                return date.getFullYear() === now.getFullYear();
+            }
+
+            return false;
+        }
+
+        const sales = allSales.filter(function(sale) {
+            return isInSelectedPeriod(sale.date);
+        });
+
+        const expenses = allExpenses.filter(function(expense) {
+            return isInSelectedPeriod(expense.date);
+        });
 
         let revenue = 0;
         let cost = 0;
@@ -862,6 +899,44 @@ async function loadReports() {
         alert("Could not load financial reports: " + error.message);
     }
 }
+
+    
+        
+        
+
+        
+        
+    
+        
+
+        
+            
+            
+                
+            
+        
+
+        
+            
+        
+
+        
+
+        
+            
+
+        
+            
+            
+
+        
+  
+            
+
+    
+        
+    
+
     
     
 
