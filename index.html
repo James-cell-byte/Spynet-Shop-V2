@@ -396,9 +396,15 @@ function openPage(pageId) {
     }
 
     if (pageId === "reports") {
+    loadReports();
+
+    document.getElementById("reportPeriod").onchange = function() {
         loadReports();
+    };
     }
-}
+    }   
+    
+
     
 
     
