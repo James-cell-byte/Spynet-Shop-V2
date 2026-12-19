@@ -153,7 +153,9 @@ async function updateProduct(product) {
         buyingPrice: Number(product.buyingPrice),
         sellingPrice: Number(product.sellingPrice),
         quantity: Number(product.quantity),
-        createdAt: product.createdAt
+minimumStock: Number(product.minimumStock ?? 5),
+createdAt: product.createdAt
+        
     });
 
     return new Promise((resolve, reject) => {
