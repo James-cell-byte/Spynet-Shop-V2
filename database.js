@@ -78,7 +78,9 @@ async function addProduct(product) {
         buyingPrice: Number(product.buyingPrice),
         sellingPrice: Number(product.sellingPrice),
         quantity: Number(product.quantity),
-        createdAt: new Date().toISOString()
+minimumStock: Number(product.minimumStock),
+createdAt: new Date().toISOString()
+        
     });
 
     return new Promise((resolve, reject) => {
