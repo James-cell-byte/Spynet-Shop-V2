@@ -654,6 +654,79 @@ async function calculateSale() {
     }
 }
 
+
+async function saveExpense() {
+    try {
+        const description = document.getElementById("expenseDescription").value.trim();
+        const amount = Number(document.getElementById("expenseAmount").value);
+
+        if (!description) {
+            alert("Please enter an expense description.");
+            return;
+        }
+
+        if (!Number.isFinite(amount) || amount <= 0) {
+            alert("Please enter a valid expense amount.");
+            return;
+        }
+
+        await window.SpynetDB.addExpense({
+            description: description,
+            amount: amount
+        });
+
+        alert("Expense saved successfully!");
+
+        document.getElementById("expenseDescription").value = "";
+        document.getElementById("expenseAmount").value = "";
+
+        await loadExpenses();
+
+    } catch (error) {
+        alert("Could not save expense: " + error.message);
+    }
+}
+
+async function loadExpenses() {
+    try {
+        const expenses = await window.SpynetDB.getExpenses();
+        const expenseList = document.getElementById("expenseList");
+
+        expenseList.innerHTML = "";
+
+        if (expenses.length === 0) {
+            expenseList.textContent = "No expenses recorded yet.";
+            return;
+        }
+
+        expenses.sort(function(a, b) {
+            return new Date(b.date) - new Date(a.date);
+        });
+
+        expenses.forEach(function(expense) {
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const description = document.createElement("p");
+            description.textContent = expense.description;
+
+            const amount = document.createElement("p");
+            amount.textContent = "Amount: MK " + expense.amount;
+
+            const date = document.createElement("small");
+            date.textContent = new Date(expense.date).toLocaleString();
+
+            card.appendChild(description);
+            card.appendChild(amount);
+            card.appendChild(date);
+
+            expenseList.appendChild(card);
+        });
+
+    } catch (error) {
+        alert("Could not load expenses: " + error.message);
+    }
+}
     
 
     
