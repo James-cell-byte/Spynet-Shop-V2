@@ -352,10 +352,40 @@ footer {
     
 
     <section id="settings" class="page">
-        <h2>Shop Settings</h2>
-        <p>Manage your shop application settings.</p>
-        <button class="back" onclick="goHome()">Back to Dashboard</button>
+    <h2>Shop Settings</h2>
+
+    <h3>Shop Information</h3>
+
+    <label>Shop Name</label>
+    <input type="text" id="shopName" placeholder="Enter shop name">
+
+    <label>Owner Name</label>
+    <input type="text" id="ownerName" placeholder="Enter owner name">
+
+    <label>Phone Number</label>
+    <input type="tel" id="shopPhone" placeholder="Enter phone number">
+
+    <h3>Profit Allocation</h3>
+
+    <label>Reinvestment (%)</label>
+    <input type="number" id="reinvestment" value="60">
+
+    <label>Emergency Savings (%)</label>
+    <input type="number" id="emergency" value="20">
+
+    <label>Business Expenses (%)</label>
+    <input type="number" id="businessExpenses" value="20">
+
+    <p>Currency: MK (Malawi Kwacha)</p>
+
+    <button onclick="saveSettings()">Save Settings</button>
+
+    <button class="back" onclick="goHome()">Back to Dashboard</button>
     </section>
+    
+        
+        
+    
 
 </main>
 
