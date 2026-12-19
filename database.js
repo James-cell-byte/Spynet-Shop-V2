@@ -288,7 +288,32 @@ async function getExpenses() {
         };
     });
 }
+async function getSales() {
+    const database = await getStoreReady();
 
+    const transaction = database.transaction("sales", "readonly");
+    const request = transaction.objectStore("sales").getAll();
+
+    return new Promise((resolve, reject) => {
+        let sales;
+
+        request.onsuccess = function() {
+            sales = request.result;
+        };
+
+        transaction.oncomplete = function() {
+            resolve(sales || []);
+        };
+
+        transaction.onerror = function() {
+            reject(transaction.error);
+        };
+
+        transaction.onabort = function() {
+            reject(transaction.error || new Error("Reading sales was cancelled."));
+        };
+    });
+}
 window.SpynetDB = {
     openDatabase,
     addProduct,
@@ -297,8 +322,21 @@ window.SpynetDB = {
     updateProduct,
     recordSale,
     addExpense,
-    getExpenses
+    getExpenses,
+    getSales
 };
+    
+    
+    
+    
+    
+        
+    
+    
+    
+    
+    
+
     
     
     
