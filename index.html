@@ -610,9 +610,11 @@ async function saveProduct() {
     const buyingPrice = Number(document.getElementById("buyingPrice").value);
     const sellingPrice = Number(document.getElementById("sellingPrice").value);
     const quantity = Number(document.getElementById("productQuantity").value);
-
+const minimumStock = Number(document.getElementById("minimumStock").value);
     if (!name || buyingPrice <= 0 || sellingPrice <= 0 ||
-        !Number.isInteger(quantity) || quantity < 0) {
+    !Number.isInteger(quantity) || quantity < 0 ||
+    !Number.isInteger(minimumStock) || minimumStock < 0) {
+        
         alert("Please enter valid product information.");
         return;
     }
@@ -622,7 +624,8 @@ async function saveProduct() {
             name: name,
             buyingPrice: buyingPrice,
             sellingPrice: sellingPrice,
-            quantity: quantity
+            quantity: quantity,
+minimumStock: minimumStock
         });
 
         alert("Product saved successfully!");
@@ -631,7 +634,7 @@ await loadDashboard();
         document.getElementById("buyingPrice").value = "";
         document.getElementById("sellingPrice").value = "";
         document.getElementById("productQuantity").value = "";
-
+document.getElementById("minimumStock").value = "5";
         await loadProducts();
 
     } catch (error) {
