@@ -685,26 +685,46 @@ editButton.onclick = async function() {
 
     const newQuantity = prompt("Enter quantity:", product.quantity);
     if (newQuantity === null) return;
-
+const newMinimumStock = prompt(
+    "Enter minimum stock level:",
+    product.minimumStock ?? 5
+);
+if (newMinimumStock === null) return;
     const updatedProduct = {
         id: product.id,
         name: newName.trim(),
         buyingPrice: Number(newBuyingPrice),
         sellingPrice: Number(newSellingPrice),
-        quantity: Number(newQuantity),
-        createdAt: product.createdAt
+quantity: Number(newQuantity),
+minimumStock: Number(newMinimumStock),
+createdAt: product.createdAt
+    
+        
     };
 
     if (
-        !updatedProduct.name ||
-        updatedProduct.buyingPrice <= 0 ||
-        updatedProduct.sellingPrice <= 0 ||
-        !Number.isInteger(updatedProduct.quantity) ||
-        updatedProduct.quantity < 0
-    ) {
-        alert("Please enter valid product information.");
-        return;
+    !updatedProduct.name ||
+    updatedProduct.buyingPrice <= 0 ||
+    updatedProduct.sellingPrice <= 0 ||
+    !Number.isInteger(updatedProduct.quantity) ||
+    updatedProduct.quantity < 0 ||
+    !Number.isInteger(updatedProduct.minimumStock) ||
+    updatedProduct.minimumStock < 0
+) {
+    alert("Please enter valid product information.");
+    return;
     }
+        
+        
+        
+        
+        
+    
+        
+
+        
+        
+    
 
     try {
         await window.SpynetDB.updateProduct(updatedProduct);
