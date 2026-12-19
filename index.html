@@ -784,7 +784,47 @@ async function loadExpenses() {
     }
 }
     
+async function loadReports() {
+    try {
+        const sales = await window.SpynetDB.getSales();
+        const expenses = await window.SpynetDB.getExpenses();
 
+        let revenue = 0;
+        let cost = 0;
+        let grossProfit = 0;
+        let totalExpenses = 0;
+
+        sales.forEach(function(sale) {
+            revenue += Number(sale.total);
+            cost += Number(sale.buyingPrice) * Number(sale.quantity);
+            grossProfit += Number(sale.profit);
+        });
+
+        expenses.forEach(function(expense) {
+            totalExpenses += Number(expense.amount);
+        });
+
+        const netProfit = grossProfit - totalExpenses;
+
+        document.getElementById("reportRevenue").textContent =
+            "MK " + revenue.toLocaleString();
+
+        document.getElementById("reportCost").textContent =
+            "MK " + cost.toLocaleString();
+
+        document.getElementById("reportGrossProfit").textContent =
+            "MK " + grossProfit.toLocaleString();
+
+        document.getElementById("reportExpenses").textContent =
+            "MK " + totalExpenses.toLocaleString();
+
+        document.getElementById("reportNetProfit").textContent =
+            "MK " + netProfit.toLocaleString();
+
+    } catch (error) {
+        alert("Could not load financial reports: " + error.message);
+    }
+}
     
     
 
