@@ -783,10 +783,21 @@ async function loadInventory() {
             const item = document.createElement("div");
             item.className = "card";
 
-            item.innerHTML =
-                "<h3>" + product.name + "</h3>" +
-                "<p>Available quantity: " + product.quantity + "</p>" +
-                "<p>Selling price: MK " + product.sellingPrice + "</p>";
+            const minimumStock = Number(product.minimumStock ?? 5);
+
+const stockStatus = Number(product.quantity) <= minimumStock
+    ? "⚠️ LOW STOCK"
+    : "✅ STOCK AVAILABLE";
+
+item.innerHTML =
+    "<h3>" + product.name + "</h3>" +
+    "<p>Available quantity: " + product.quantity + "</p>" +
+    "<p>Minimum stock: " + minimumStock + "</p>" +
+    "<p>Selling price: MK " + product.sellingPrice + "</p>" +
+    "<p><strong>" + stockStatus + "</strong></p>";
+                
+                
+                
 
             list.appendChild(item);
         });
