@@ -1,0 +1,11 @@
+{
+  "name": "Spynet Shop",
+  "short_name": "Spynet Shop",
+  "description": "Spynet Shop Management System",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f6f4",
+  "theme_color": "#123d2b"
+}
