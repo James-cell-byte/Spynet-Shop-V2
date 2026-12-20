@@ -422,6 +422,62 @@ async function getSettings() {
         request.onerror = () => reject(request.error);
     });
 }
+async function restoreShopData(backup) {
+    if (!backup || backup.app !== "SPYNET SHOP V2") {
+        throw new Error("Invalid Spynet Shop backup file.");
+    }
+
+    if (
+        !Array.isArray(backup.products) ||
+        !Array.isArray(backup.sales) ||
+        !Array.isArray(backup.expenses)
+    ) {
+        throw new Error("Backup data is incomplete.");
+    }
+
+    if (
+        backup.settings !== null &&
+        backup.settings !== undefined &&
+        typeof backup.settings !== "object"
+    ) {
+        throw new Error("Invalid settings in backup.");
+    }
+
+    const database = await getStoreReady();
+
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(
+            ["products", "sales", "expenses", "settings"],
+            "readwrite"
+        );
+
+        const products = transaction.objectStore("products");
+        const sales = transaction.objectStore("sales");
+        const expenses = transaction.objectStore("expenses");
+        const settings = transaction.objectStore("settings");
+
+        products.clear();
+        sales.clear();
+        expenses.clear();
+        settings.clear();
+
+        backup.products.forEach(item => products.put(item));
+        backup.sales.forEach(item => sales.put(item));
+        backup.expenses.forEach(item => expenses.put(item));
+
+        if (backup.settings) {
+            settings.put(backup.settings);
+        }
+
+        transaction.oncomplete = () => resolve(true);
+
+        transaction.onerror = () => reject(transaction.error);
+
+        transaction.onabort = () => reject(
+            transaction.error || new Error("Restore was cancelled.")
+        );
+    });
+}
 window.SpynetDB = {
     openDatabase,
     addProduct,
@@ -434,9 +490,12 @@ window.SpynetDB = {
    updateExpense,
 deleteExpense, 
     getSales,
-    saveSettings,
-    getSettings
-};
+       saveSettings,
+    getSettings,
+    restoreShopData
+}; 
+    
+
     
     
     
