@@ -406,7 +406,7 @@ footer {
     <p>Currency: MK (Malawi Kwacha)</p>
 
     <button onclick="saveSettings()">Save Settings</button>
-
+<button onclick="backupShopData()">Backup My Shop Data</button>
     <button class="back" onclick="goHome()">Back to Dashboard</button>
     </section>
     
@@ -1391,6 +1391,49 @@ async function loadSettings() {
         
     
 
+
+async function backupShopData() {
+    try {
+        const products = await window.SpynetDB.getProducts();
+        const sales = await window.SpynetDB.getSales();
+        const expenses = await window.SpynetDB.getExpenses();
+        const settings = await window.SpynetDB.getSettings();
+
+        const backup = {
+            app: "SPYNET SHOP V2",
+            backupDate: new Date().toISOString(),
+            products: products,
+            sales: sales,
+            expenses: expenses,
+            settings: settings
+        };
+
+        const file = new Blob(
+            [JSON.stringify(backup, null, 2)],
+            { type: "application/json" }
+        );
+
+        const url = URL.createObjectURL(file);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "Spynet_Shop_Backup_" +
+            new Date().toISOString().slice(0, 10) + ".json";
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        setTimeout(function() {
+    URL.revokeObjectURL(url);
+}, 1000);
+
+        alert("Spynet Shop backup downloaded successfully!");
+
+    } catch (error) {
+        alert("Backup failed: " + error.message);
+    }
+}
     
     
 
