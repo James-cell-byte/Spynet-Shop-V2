@@ -963,9 +963,23 @@ async function loadExpenses() {
             const date = document.createElement("small");
             date.textContent = new Date(expense.date).toLocaleString();
 
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.onclick = function() {
+                editExpense(expense);
+            };
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.onclick = function() {
+                deleteExpenseRecord(expense.id);
+            };
+
             card.appendChild(description);
             card.appendChild(amount);
             card.appendChild(date);
+            card.appendChild(editButton);
+            card.appendChild(deleteButton);
 
             expenseList.appendChild(card);
         });
@@ -973,7 +987,101 @@ async function loadExpenses() {
     } catch (error) {
         alert("Could not load expenses: " + error.message);
     }
+    }
+    
+async function editExpense(expense) {
+    const newDescription = prompt(
+        "Enter expense description:",
+        expense.description
+    );
+
+    if (newDescription === null || newDescription.trim() === "") {
+        return;
+    }
+
+    const newAmount = prompt(
+        "Enter expense amount:",
+        expense.amount
+    );
+
+    if (newAmount === null) {
+        return;
+    }
+
+    const amount = Number(newAmount);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Please enter a valid amount.");
+        return;
+    }
+
+    try {
+        await window.SpynetDB.updateExpense({
+            id: expense.id,
+            description: newDescription.trim(),
+            amount: amount,
+            date: expense.date
+        });
+
+        alert("Expense updated successfully!");
+        await loadExpenses();
+
+    } catch (error) {
+        alert("Could not update expense: " + error.message);
+    }
+    }        
+        
+async function deleteExpenseRecord(id) {
+    if (!confirm("Are you sure you want to delete this expense?")) {
+        return;
+    }
+
+    try {
+        await window.SpynetDB.deleteExpense(id);
+
+        alert("Expense deleted successfully!");
+
+        await loadExpenses();
+
+    } catch (error) {
+        alert("Could not delete expense: " + error.message);
+    }
 }
+        
+
+        
+            
+            
+        
+
+    
+            
+        
+
+        
+            
+            
+
+            
+            
+
+            
+            
+
+            
+            
+
+            
+            
+            
+
+            
+        
+
+    
+        
+    
+
     
 
 async function loadReports() {
