@@ -297,6 +297,25 @@ async function getExpenses() {
         };
     });
 }
+async function updateExpense(expense) {
+    const database = await getStoreReady();
+
+    const transaction = database.transaction("expenses", "readwrite");
+    const store = transaction.objectStore("expenses");
+
+    store.put({
+        id: Number(expense.id),
+        description: expense.description,
+        amount: Number(expense.amount),
+        date: expense.date
+    });
+
+    return new Promise((resolve, reject) => {
+        transaction.oncomplete = () => resolve(true);
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error);
+    });
+}
 async function getSales() {
     const database = await getStoreReady();
 
