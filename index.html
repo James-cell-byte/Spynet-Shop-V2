@@ -1079,29 +1079,11 @@ async function deleteExpenseRecord(id) {
             
             
 
-            
-            
-
-            
-            
-
-            
-            
-            
-
-            
-        
-
-    
-        
-    
-
-    
-
 async function loadReports() {
     try {
         const allSales = await window.SpynetDB.getSales();
         const allExpenses = await window.SpynetDB.getExpenses();
+        const settings = await window.SpynetDB.getSettings();
 
         const period = document.getElementById("reportPeriod").value;
         const now = new Date();
@@ -1156,6 +1138,24 @@ async function loadReports() {
 
         const netProfit = grossProfit - totalExpenses;
 
+        // Read the saved profit allocation percentages
+        const reinvestmentPercent = Number(settings?.reinvestment ?? 60);
+        const emergencyPercent = Number(settings?.emergency ?? 20);
+        const businessExpensesPercent = Number(settings?.businessExpenses ?? 20);
+
+        // Allocate only positive net profit
+        const availableProfit = Math.max(0, netProfit);
+
+        const reinvestmentAmount =
+            availableProfit * reinvestmentPercent / 100;
+
+        const emergencyAmount =
+            availableProfit * emergencyPercent / 100;
+
+        const businessExpensesAmount =
+            availableProfit * businessExpensesPercent / 100;
+
+        // Display financial reports
         document.getElementById("reportRevenue").textContent =
             "MK " + revenue.toLocaleString();
 
@@ -1171,10 +1171,116 @@ async function loadReports() {
         document.getElementById("reportNetProfit").textContent =
             "MK " + netProfit.toLocaleString();
 
+        // Display the 60/20/20 allocations
+        document.getElementById("reportReinvestment").textContent =
+            "MK " + Math.round(reinvestmentAmount).toLocaleString();
+
+        document.getElementById("reportEmergency").textContent =
+            "MK " + Math.round(emergencyAmount).toLocaleString();
+
+        document.getElementById("reportBusinessExpenses").textContent =
+            "MK " + Math.round(businessExpensesAmount).toLocaleString();
+
     } catch (error) {
         alert("Could not load financial reports: " + error.message);
     }
 }
+
+            
+            
+
+            
+            
+
+            
+            
+            
+
+            
+        
+
+    
+        
+    
+
+    
+
+
+    
+        
+        
+
+        
+        
+
+        
+            
+
+            
+                
+            
+
+        
+                
+            
+
+            
+                
+                    
+                    
+                
+            
+
+            
+                
+            
+
+            
+        
+
+        
+            
+        
+
+                    
+    
+
+        
+        
+        
+        
+
+        
+            
+            
+            
+        
+
+        
+        
+    
+
+        
+
+        
+            
+
+        
+            
+
+        
+            
+
+        
+            
+
+        
+            
+
+    
+        
+    
+
 async function saveSettings() {
     try {
         const shopName = document.getElementById("shopName").value.trim();
