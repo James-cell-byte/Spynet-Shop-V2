@@ -316,6 +316,52 @@ async function updateExpense(expense) {
         transaction.onabort = () => reject(transaction.error);
     });
 }
+
+async function deleteExpense(id) {
+    const database = await getStoreReady();
+
+    const transaction = database.transaction("expenses", "readwrite");
+    const store = transaction.objectStore("expenses");
+
+    store.delete(Number(id));
+
+    return new Promise((resolve, reject) => {
+        transaction.oncomplete = () => resolve(true);
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error);
+    });
+}
+    
+
+    
+    
+
+
+        
+        
+        
+        
+    
+
+    
+
+    
+    
+
+    
+
+    
+        
+        
+        
+
+
+    
+        
+        
+        
+    
+
 async function getSales() {
     const database = await getStoreReady();
 
@@ -385,6 +431,8 @@ window.SpynetDB = {
     recordSale,
     addExpense,
         getExpenses,
+   updateExpense,
+deleteExpense, 
     getSales,
     saveSettings,
     getSettings
