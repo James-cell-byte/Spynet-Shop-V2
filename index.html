@@ -359,17 +359,17 @@ footer {
         <div class="number" id="reportNetProfit">MK 0</div>
     </div>
       <div class="card">
-        <h3>Reinvestment (60%)</h3>
+        <h3 id="reinvestmentLabel">Reinvestment (60%)</h3>
         <div class="number" id="reportReinvestment">MK 0</div>
     </div>
 
     <div class="card">
-        <h3>Emergency Savings (20%)</h3>
+        <h3 id="emergencyLabel">Emergency Savings (20%)</h3>
         <div class="number" id="reportEmergency">MK 0</div>
     </div>
 
     <div class="card">
-        <h3>Business Expenses Reserve (20%)</h3>
+        <h3 id="businessExpensesLabel">Business Expenses Reserve (20%)</h3>
         <div class="number" id="reportBusinessExpenses">MK 0</div>
     </div>
     </section>
@@ -1142,7 +1142,15 @@ async function loadReports() {
         const reinvestmentPercent = Number(settings?.reinvestment ?? 60);
         const emergencyPercent = Number(settings?.emergency ?? 20);
         const businessExpensesPercent = Number(settings?.businessExpenses ?? 20);
+// Update allocation headings using saved percentages
+document.getElementById("reinvestmentLabel").textContent =
+    "Reinvestment (" + reinvestmentPercent + "%)";
 
+document.getElementById("emergencyLabel").textContent =
+    "Emergency Savings (" + emergencyPercent + "%)";
+
+document.getElementById("businessExpensesLabel").textContent =
+    "Business Expenses Reserve (" + businessExpensesPercent + "%)";
         // Allocate only positive net profit
         const availableProfit = Math.max(0, netProfit);
 
