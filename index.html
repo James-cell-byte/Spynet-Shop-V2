@@ -407,7 +407,16 @@ footer {
 
     <button onclick="saveSettings()">Save Settings</button>
 <button onclick="backupShopData()">Backup My Shop Data</button>
-    <button class="back" onclick="goHome()">Back to Dashboard</button>
+    <button onclick="startRestoreShopData()">Restore My Shop Data</button>
+
+<input
+    type="file"
+    id="restoreFile"
+    accept=".json,application/json"
+    style="display:none;"
+    onchange="handleRestoreFile(event)"
+>
+        <button class="back" onclick="goHome()">Back to Dashboard</button>
     </section>
     
         
@@ -1438,7 +1447,38 @@ async function backupShopData() {
     
 
     
-    
+ function startRestoreShopData() {
+    document.getElementById("restoreFile").click();
+}
+
+async function handleRestoreFile(event) {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    if (!confirm(
+        "WARNING: Restoring this backup will replace your current shop records. Have you downloaded a backup of your current data? Continue?"
+    )) {
+        event.target.value = "";
+        return;
+    }
+
+    try {
+        const text = await file.text();
+        const backup = JSON.parse(text);
+
+        await window.SpynetDB.restoreShopData(backup);
+
+        alert("Shop data restored successfully!");
+
+        event.target.value = "";
+        location.reload();
+
+    } catch (error) {
+        alert("Restore failed: " + error.message);
+        event.target.value = "";
+    }
+    }   
     
 
     
