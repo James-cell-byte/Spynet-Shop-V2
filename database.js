@@ -1,6 +1,6 @@
 
 const DB_NAME = "SPYNET_SHOP_V2";
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 let db = null;
 let openingPromise = null;
@@ -22,6 +22,12 @@ function openDatabase() {
                 });
             }
 
+           if (!database.objectStoreNames.contains("transactions")) {
+    database.createObjectStore("transactions", {
+        keyPath: "id",
+        autoIncrement: true
+    });
+           }
             if (!database.objectStoreNames.contains("sales")) {
                 database.createObjectStore("sales", {
                     keyPath: "id",
