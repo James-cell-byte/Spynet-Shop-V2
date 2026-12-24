@@ -251,14 +251,15 @@ footer {
     
 
     
+
 <section id="sales" class="page">
     <h2>Record Sale</h2>
-    <p>Record shop sales and update stock.</p>
+    <p>Add products to a customer's basket and record them together.</p>
 
     <button class="back" onclick="goHome()">Back to Dashboard</button>
 
     <div class="card">
-        <h3>New Sale</h3>
+        <h3>Add Product to Basket</h3>
 
         <label>Select Product</label>
         <select id="saleProduct">
@@ -266,15 +267,43 @@ footer {
         </select>
 
         <label>Quantity Sold</label>
-        <input type="number" id="saleQuantity" min="1" placeholder="Enter quantity">
+        <input
+            type="number"
+            id="saleQuantity"
+            min="0.01"
+            step="any"
+            placeholder="Enter quantity"
+        >
 
-        <p id="saleDetails">Select a product to see its price.</p>
+        <button onclick="addToBasket()">Add to Basket</button>
+    </div>
 
-        <button onclick="calculateSale()">Calculate Sale</button>
+    <div class="card">
+        <h3>Customer's Basket</h3>
+        <div id="basketList">
+            No products added yet.
+        </div>
 
+        <p id="basketTotal">Total: MK 0</p>
+
+        <button onclick="completeBasketSale()">
+            Confirm and Record Sale
+        </button>
+
+        <button class="secondary" onclick="clearBasket()">
+            Clear Basket
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>Last Sale</h3>
+        <p id="saleDetails">No sale recorded yet.</p>
         <p id="saleTotal">Total: MK 0</p>
     </div>
 </section>
+
+
+
 
         
         
