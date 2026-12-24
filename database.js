@@ -608,6 +608,30 @@ async function getSettings() {
     });
 }
 
+async function clearTestData() {
+    const database = await getStoreReady();
+
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(
+            ["products", "sales", "transactions", "expenses"],
+            "readwrite"
+        );
+
+        transaction.objectStore("products").clear();
+        transaction.objectStore("sales").clear();
+        transaction.objectStore("transactions").clear();
+        transaction.objectStore("expenses").clear();
+
+        transaction.oncomplete = () => resolve(true);
+
+        transaction.onerror = () => reject(transaction.error);
+
+        transaction.onabort = () => reject(
+            transaction.error || new Error("Test data reset was cancelled.")
+        );
+    });
+}
+
 async function restoreShopData(backup) {
     if (!backup || backup.app !== "SPYNET SHOP V2") {
         throw new Error("Invalid Spynet Shop backup file.");
@@ -741,7 +765,8 @@ deleteExpense,
      getTransactions, 
     saveSettings,
     getSettings,
-    restoreShopData
+        restoreShopData,
+    clearTestData
 }; 
     
 
