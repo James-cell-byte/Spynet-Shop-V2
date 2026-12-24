@@ -438,7 +438,12 @@ footer {
     <button onclick="saveSettings()">Save Settings</button>
 <button onclick="backupShopData()">Backup My Shop Data</button>
     <button onclick="startRestoreShopData()">Restore My Shop Data</button>
-
+<button
+    onclick="ownerResetShopData()"
+    style="background:#b42318; margin-top:12px;"
+>
+    Owner Only: Reset Test Data
+</button>
 <input
     type="file"
     id="restoreFile"
@@ -1504,7 +1509,93 @@ async function loadSettings() {
     }
 }
         
-    
+ 
+async function ownerResetShopData() {
+    try {
+        const pinKey = "spynet_owner_reset_pin_hash";
+
+        // First-time PIN setup
+        let savedPinHash = localStorage.getItem(pinKey);
+
+        if (!savedPinHash) {
+            const newPin = prompt(
+                "OWNER SETUP: Create a private reset PIN (at least 6 digits)."
+            );
+
+            if (newPin === null) return;
+
+            if (!/^\d{6,}$/.test(newPin)) {
+                alert("PIN must contain at least 6 digits.");
+                return;
+            }
+
+            const confirmPin = prompt("Enter your new PIN again:");
+
+            if (confirmPin !== newPin) {
+                alert("PINs do not match. Please try again.");
+                return;
+            }
+
+            const encodedPin = new TextEncoder().encode(newPin);
+            const hashBuffer = await crypto.subtle.digest(
+                "SHA-256",
+                encodedPin
+            );
+
+            savedPinHash = Array.from(new Uint8Array(hashBuffer))
+                .map(byte => byte.toString(16).padStart(2, "0"))
+                .join("");
+
+            localStorage.setItem(pinKey, savedPinHash);
+
+            alert("Owner PIN created. Keep it private.");
+            return;
+        }
+
+        // Verify owner PIN
+        const enteredPin = prompt("OWNER VERIFICATION: Enter your reset PIN:");
+
+        if (enteredPin === null) return;
+
+        const enteredHashBuffer = await crypto.subtle.digest(
+            "SHA-256",
+            new TextEncoder().encode(enteredPin)
+        );
+
+        const enteredHash = Array.from(new Uint8Array(enteredHashBuffer))
+            .map(byte => byte.toString(16).padStart(2, "0"))
+            .join("");
+
+        if (enteredHash !== savedPinHash) {
+            alert("Incorrect PIN. Reset denied.");
+            return;
+        }
+
+        // First reset confirmation
+        if (!confirm(
+            "WARNING: This will permanently delete ALL products, sales, transactions and expenses. Shop settings will be preserved. Have you downloaded your backup?"
+        )) {
+            return;
+        }
+
+        // Final reset confirmation
+        if (!confirm(
+            "FINAL CONFIRMATION: Are you absolutely sure you want to erase all shop test data?"
+        )) {
+            return;
+        }
+
+        await window.SpynetDB.clearTestData();
+
+        alert("Test data cleared successfully. Shop settings have been preserved.");
+
+        location.reload();
+
+    } catch (error) {
+        alert("Reset failed: " + error.message);
+    }
+}
+   
             
     
         
