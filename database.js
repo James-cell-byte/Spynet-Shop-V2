@@ -394,7 +394,30 @@ async function getSales() {
         };
     });
 }
+async function getTransactions() {
+    const database = await getStoreReady();
 
+    const transaction = database.transaction(
+        "transactions",
+        "readonly"
+    );
+
+    const request = transaction.objectStore("transactions").getAll();
+
+    return new Promise((resolve, reject) => {
+        request.onsuccess = function() {
+            resolve(request.result || []);
+        };
+
+        request.onerror = function() {
+            reject(request.error);
+        };
+
+        transaction.onabort = function() {
+            reject(transaction.error || new Error("Reading transactions was cancelled."));
+        };
+    });
+}
 async function recordBasketSale(items) {
     if (!Array.isArray(items) || items.length === 0) {
         throw new Error("Your basket is empty.");
@@ -715,7 +738,8 @@ window.SpynetDB = {
    updateExpense,
 deleteExpense, 
     getSales,
-       saveSettings,
+     getTransactions, 
+    saveSettings,
     getSettings,
     restoreShopData
 }; 
