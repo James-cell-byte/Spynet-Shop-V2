@@ -250,23 +250,42 @@ footer {
         
     
 
-    
+
+        
 
 <section id="sales" class="page">
-    <h2>Record Sale</h2>
-    <p>Add products to a customer's basket and record them together.</p>
+    <h2>Point of Sale</h2>
+    <p>Find products, add them to the customer's basket, and record the sale.</p>
 
     <button class="back" onclick="goHome()">Back to Dashboard</button>
 
     <div class="card">
-        <h3>Add Product to Basket</h3>
+        <h3>Select Products</h3>
 
-        <label>Select Product</label>
-        <select id="saleProduct">
+        <input
+            type="search"
+            id="saleProductSearch"
+            placeholder="Search products..."
+        >
+
+        <div
+            id="saleProductGrid"
+            style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin-top:15px;"
+        >
+            <p>Loading products...</p>
+        </div>
+
+        <select id="saleProduct" style="display:none;">
             <option value="">Select a product</option>
         </select>
+    </div>
 
-        <label>Quantity Sold</label>
+    <div class="card">
+        <h3>Selected Product</h3>
+
+        <p id="selectedProductName">No product selected</p>
+
+        <label>Quantity</label>
         <input
             type="number"
             id="saleQuantity"
@@ -280,6 +299,7 @@ footer {
 
     <div class="card">
         <h3>Customer's Basket</h3>
+
         <div id="basketList">
             No products added yet.
         </div>
