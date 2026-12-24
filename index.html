@@ -897,7 +897,10 @@ async function loadSaleProducts() {
 }
 
 
-async function calculateSale() {
+
+let saleBasket = [];
+
+async function addToBasket() {
     try {
         const products = await window.SpynetDB.getProducts();
 
@@ -918,41 +921,151 @@ async function calculateSale() {
             return;
         }
 
-        if (!Number.isInteger(quantity) || quantity <= 0) {
+        if (!Number.isFinite(quantity) || quantity <= 0) {
             alert("Please enter a valid quantity.");
             return;
         }
 
-        if (quantity > product.quantity) {
+        const alreadyAdded = saleBasket
+            .filter(function(item) {
+                return item.productId === productId;
+            })
+            .reduce(function(total, item) {
+                return total + item.quantity;
+            }, 0);
+
+        if (alreadyAdded + quantity > Number(product.quantity)) {
             alert("Not enough stock available.");
             return;
         }
 
-        // Save the sale and automatically reduce stock
-        const sale = await window.SpynetDB.recordSale(
-            productId,
-            quantity
-        );
+        const existingItem = saleBasket.find(function(item) {
+            return item.productId === productId;
+        });
 
-        document.getElementById("saleDetails").textContent =
-            sale.productName + " × " + sale.quantity;
-
-        document.getElementById("saleTotal").textContent =
-            "Total received: MK " + sale.total +
-            " | Profit: MK " + sale.profit;
-
-        alert("Sale recorded successfully!");
-
-       await loadDashboard();
-        // Refresh available products and stock
-        await loadSaleProducts();
+        if (existingItem) {
+            existingItem.quantity += quantity;
+        } else {
+            saleBasket.push({
+                productId: productId,
+                productName: product.name,
+                quantity: quantity,
+                sellingPrice: Number(product.sellingPrice)
+            });
+        }
 
         document.getElementById("saleQuantity").value = "";
+        document.getElementById("saleProduct").value = "";
+
+        displayBasket();
+
+    } catch (error) {
+        alert("Could not add product: " + error.message);
+    }
+}
+
+function displayBasket() {
+    const list = document.getElementById("basketList");
+    const totalDisplay = document.getElementById("basketTotal");
+
+    list.innerHTML = "";
+
+    if (saleBasket.length === 0) {
+        list.textContent = "No products added yet.";
+        totalDisplay.textContent = "Total: MK 0";
+        return;
+    }
+
+    let total = 0;
+
+    saleBasket.forEach(function(item, index) {
+        const itemTotal = item.sellingPrice * item.quantity;
+        total += itemTotal;
+
+        const row = document.createElement("div");
+        row.className = "card";
+
+        const details = document.createElement("p");
+        details.textContent =
+            item.productName + " × " + item.quantity +
+            " = MK " + itemTotal.toLocaleString();
+
+        const removeButton = document.createElement("button");
+        removeButton.textContent = "Remove";
+        removeButton.className = "secondary";
+
+        removeButton.onclick = function() {
+            saleBasket.splice(index, 1);
+            displayBasket();
+        };
+
+        row.appendChild(details);
+        row.appendChild(removeButton);
+        list.appendChild(row);
+    });
+
+    totalDisplay.textContent =
+        "Total: MK " + total.toLocaleString();
+}
+
+async function completeBasketSale() {
+    if (saleBasket.length === 0) {
+        alert("Please add products to the basket first.");
+        return;
+    }
+
+    if (!confirm("Confirm this customer's sale?")) {
+        return;
+    }
+
+    try {
+        const items = saleBasket.map(function(item) {
+            return {
+                productId: item.productId,
+                quantity: item.quantity
+            };
+        });
+
+        const transaction =
+            await window.SpynetDB.recordBasketSale(items);
+
+        document.getElementById("saleDetails").textContent =
+            "Transaction recorded: " + transaction.id +
+            " | Products: " + saleBasket.length;
+
+        document.getElementById("saleTotal").textContent =
+            "Total received: MK " +
+            Number(transaction.total).toLocaleString() +
+            " | Profit: MK " +
+            Number(transaction.profit).toLocaleString();
+
+        saleBasket = [];
+
+        displayBasket();
+
+        await loadDashboard();
+        await loadSaleProducts();
+
+        alert("Customer sale recorded successfully!");
 
     } catch (error) {
         alert("Sale failed: " + error.message);
     }
 }
+
+function clearBasket() {
+    if (saleBasket.length === 0) {
+        return;
+    }
+
+    if (confirm("Clear all products from this basket?")) {
+        saleBasket = [];
+        displayBasket();
+    }
+}
+
+    
+        
 
 
 async function saveExpense() {
