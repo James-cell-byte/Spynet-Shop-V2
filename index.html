@@ -202,7 +202,12 @@ footer {
     <label>Product Name</label>
     <input id="productName" type="text"
            placeholder="Enter product name">
-
+<label>Product Photo (optional)</label>
+<input
+    id="productImage"
+    type="file"
+    accept="image/*"
+>
     <label>Buying Price (MK)</label>
     <input id="buyingPrice" type="number"
            min="0" placeholder="Buying price">
@@ -698,42 +703,99 @@ function openPage(pageId) {
     
 
 
+
 async function saveProduct() {
     const name = document.getElementById("productName").value.trim();
     const buyingPrice = Number(document.getElementById("buyingPrice").value);
     const sellingPrice = Number(document.getElementById("sellingPrice").value);
     const quantity = Number(document.getElementById("productQuantity").value);
-const minimumStock = Number(document.getElementById("minimumStock").value);
+    const minimumStock = Number(document.getElementById("minimumStock").value);
+    const imageInput = document.getElementById("productImage");
+
     if (!name || buyingPrice <= 0 || sellingPrice <= 0 ||
-    !Number.isInteger(quantity) || quantity < 0 ||
-    !Number.isInteger(minimumStock) || minimumStock < 0) {
-        
+        !Number.isInteger(quantity) || quantity < 0 ||
+        !Number.isInteger(minimumStock) || minimumStock < 0) {
         alert("Please enter valid product information.");
         return;
     }
 
     try {
+        let imageData = "";
+
+        if (imageInput.files && imageInput.files[0]) {
+            const file = imageInput.files[0];
+
+            if (!file.type.startsWith("image/")) {
+                alert("Please select a valid image.");
+                return;
+            }
+
+            imageData = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+
+                reader.onload = function() {
+                    const photo = new Image();
+
+                    photo.onload = function() {
+                        const maxSize = 600;
+                        const scale = Math.min(
+                            1,
+                            maxSize / Math.max(photo.width, photo.height)
+                        );
+
+                        const canvas = document.createElement("canvas");
+                        canvas.width = Math.round(photo.width * scale);
+                        canvas.height = Math.round(photo.height * scale);
+
+                        const context = canvas.getContext("2d");
+                        context.drawImage(
+                            photo, 0, 0, canvas.width, canvas.height
+                        );
+
+                        resolve(canvas.toDataURL("image/jpeg", 0.7));
+                    };
+
+                    photo.onerror = () => reject(
+                        new Error("Could not read the selected photo.")
+                    );
+
+                    photo.src = reader.result;
+                };
+
+                reader.onerror = () => reject(
+                    new Error("Could not load the selected file.")
+                );
+
+                reader.readAsDataURL(file);
+            });
+        }
+
         await window.SpynetDB.addProduct({
             name: name,
             buyingPrice: buyingPrice,
             sellingPrice: sellingPrice,
             quantity: quantity,
-minimumStock: minimumStock
+            minimumStock: minimumStock,
+            image: imageData
         });
 
         alert("Product saved successfully!");
-await loadDashboard();
+
         document.getElementById("productName").value = "";
         document.getElementById("buyingPrice").value = "";
         document.getElementById("sellingPrice").value = "";
         document.getElementById("productQuantity").value = "";
-document.getElementById("minimumStock").value = "5";
+        document.getElementById("minimumStock").value = "5";
+        imageInput.value = "";
+
+        await loadDashboard();
         await loadProducts();
 
     } catch (error) {
-        alert("Could not save product: " + error);
+        alert("Could not save product: " + error.message);
     }
 }
+
 
 async function loadProducts() {
     try {
@@ -784,16 +846,18 @@ const newMinimumStock = prompt(
 );
 if (newMinimumStock === null) return;
     const updatedProduct = {
-        id: product.id,
-        name: newName.trim(),
-        buyingPrice: Number(newBuyingPrice),
-        sellingPrice: Number(newSellingPrice),
-quantity: Number(newQuantity),
-minimumStock: Number(newMinimumStock),
-createdAt: product.createdAt
+    id: product.id,
+    name: newName.trim(),
+    buyingPrice: Number(newBuyingPrice),
+    sellingPrice: Number(newSellingPrice),
+    quantity: Number(newQuantity),
+    minimumStock: Number(newMinimumStock),
+    image: product.image || "",
+    createdAt: product.createdAt
+};
     
         
-    };
+    
 
     if (
     !updatedProduct.name ||
@@ -844,9 +908,7 @@ deleteButton.onclick = async function() {
         }
     }
 };
-
-
-         
+      
             
 item.appendChild(deleteButton);
 list.appendChild(item);
