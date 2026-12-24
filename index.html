@@ -1406,6 +1406,7 @@ async function backupShopData() {
     try {
         const products = await window.SpynetDB.getProducts();
         const sales = await window.SpynetDB.getSales();
+      const transactions = await window.SpynetDB.getTransactions();
         const expenses = await window.SpynetDB.getExpenses();
         const settings = await window.SpynetDB.getSettings();
 
@@ -1413,9 +1414,13 @@ async function backupShopData() {
             app: "SPYNET SHOP V2",
             backupDate: new Date().toISOString(),
             products: products,
-            sales: sales,
-            expenses: expenses,
-            settings: settings
+sales: sales,
+transactions: transactions,
+expenses: expenses,
+settings: settings
+            
+            
+            
         };
 
         const file = new Blob(
