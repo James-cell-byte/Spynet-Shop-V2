@@ -900,26 +900,130 @@ item.innerHTML =
     }
     }
 
+
 async function loadSaleProducts() {
     try {
         const products = await window.SpynetDB.getProducts();
+
         const select = document.getElementById("saleProduct");
+        const grid = document.getElementById("saleProductGrid");
+        const search = document.getElementById("saleProductSearch");
+        const selectedName = document.getElementById("selectedProductName");
 
+        // Clear old products and prepare the hidden dropdown
         select.innerHTML = '<option value="">Select a product</option>';
+        grid.innerHTML = "";
 
+        // Add each product to the dropdown only once
         products.forEach(function(product) {
             const option = document.createElement("option");
             option.value = product.id;
-            option.textContent =
-                product.name + " — MK " + product.sellingPrice +
-                " (Stock: " + product.quantity + ")";
+            option.textContent = product.name;
             select.appendChild(option);
         });
 
+        function displayProducts(searchText) {
+            grid.innerHTML = "";
+
+            const filteredProducts = products.filter(function(product) {
+                return product.name.toLowerCase().includes(
+                    searchText.toLowerCase()
+                );
+            });
+
+            if (filteredProducts.length === 0) {
+                grid.textContent = "No matching products found.";
+                return;
+            }
+
+            filteredProducts.forEach(function(product) {
+
+                // Create product card
+                const card = document.createElement("button");
+                card.type = "button";
+                card.style.background = "#ffffff";
+                card.style.color = "#123d2b";
+                card.style.border = "1px solid #dce5df";
+                card.style.padding = "10px";
+                card.style.textAlign = "left";
+
+                // Product image area
+                const image = document.createElement("div");
+                image.style.height = "85px";
+                image.style.display = "flex";
+                image.style.alignItems = "center";
+                image.style.justifyContent = "center";
+                image.style.background = "#edf3ef";
+                image.style.borderRadius = "8px";
+                image.style.marginBottom = "8px";
+
+                if (product.image) {
+                    const photo = document.createElement("img");
+                    photo.src = product.image;
+                    photo.alt = product.name;
+                    photo.style.width = "100%";
+                    photo.style.height = "85px";
+                    photo.style.objectFit = "cover";
+                    photo.style.borderRadius = "8px";
+                    image.appendChild(photo);
+                } else {
+                    image.textContent = "📦";
+                    image.style.fontSize = "35px";
+                }
+
+                // Product name
+                const name = document.createElement("strong");
+                name.textContent = product.name;
+
+                // Selling price
+                const price = document.createElement("p");
+                price.textContent =
+                    "MK " + Number(product.sellingPrice).toLocaleString();
+                price.style.margin = "6px 0";
+
+                // Available stock
+                const stock = document.createElement("small");
+                stock.textContent = "Stock: " + product.quantity;
+
+                // Put everything inside the card
+                card.appendChild(image);
+                card.appendChild(name);
+                card.appendChild(price);
+                card.appendChild(stock);
+
+                // Select product when card is clicked
+                card.onclick = function() {
+                    select.value = product.id;
+
+                    selectedName.textContent =
+                        product.name + " — MK " +
+                        Number(product.sellingPrice).toLocaleString();
+
+                    document.getElementById("saleQuantity").focus();
+                };
+
+                // Display card
+                grid.appendChild(card);
+            });
+        }
+
+        // Search products as the user types
+        search.oninput = function() {
+            displayProducts(search.value);
+        };
+
+        // Display all products initially
+        displayProducts(search.value);
+
+        if (products.length === 0) {
+            grid.textContent = "No products available. Add products first.";
+        }
+
     } catch (error) {
-        alert("Could not load sale products: " + error);
+        alert("Could not load sale products: " + error.message);
     }
 }
+
 
 
 
