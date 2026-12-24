@@ -394,6 +394,162 @@ async function getSales() {
         };
     });
 }
+
+async function recordBasketSale(items) {
+    if (!Array.isArray(items) || items.length === 0) {
+        throw new Error("Your basket is empty.");
+    }
+
+    const productIds = items.map(item => Number(item.productId));
+
+    if (
+        productIds.some(id => !Number.isSafeInteger(id) || id <= 0) ||
+        new Set(productIds).size !== productIds.length
+    ) {
+        throw new Error("Invalid or duplicate basket products.");
+    }
+
+    const database = await getStoreReady();
+
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(
+            ["products", "sales", "transactions"],
+            "readwrite"
+        );
+
+        const productStore = transaction.objectStore("products");
+        const salesStore = transaction.objectStore("sales");
+        const transactionStore = transaction.objectStore("transactions");
+
+        let savedTransaction;
+        let validationError = null;
+
+        const request = productStore.getAll();
+
+        request.onsuccess = function() {
+            try {
+                const products = request.result;
+                const preparedItems = [];
+
+                let total = 0;
+                let totalCost = 0;
+                let totalProfit = 0;
+
+                for (const item of items) {
+                    const productId = Number(item.productId);
+                    const quantity = Number(item.quantity);
+
+                    const product = products.find(
+                        p => Number(p.id) === productId
+                    );
+
+                    if (!product) {
+                        throw new Error("A basket product was not found.");
+                    }
+
+                    if (!Number.isFinite(quantity) || quantity <= 0) {
+                        throw new Error("Invalid product quantity.");
+                    }
+
+                    const stock = Number(product.quantity);
+                    const buyingPrice = Number(product.buyingPrice);
+                    const sellingPrice = Number(product.sellingPrice);
+
+                    if (
+                        !Number.isFinite(stock) ||
+                        !Number.isFinite(buyingPrice) ||
+                        !Number.isFinite(sellingPrice) ||
+                        buyingPrice < 0 ||
+                        sellingPrice < 0
+                    ) {
+                        throw new Error("Invalid product stock or price.");
+                    }
+
+                    if (quantity > stock) {
+                        throw new Error(
+                            "Insufficient stock for " + product.name
+                        );
+                    }
+
+                    const lineTotal = sellingPrice * quantity;
+                    const lineCost = buyingPrice * quantity;
+                    const lineProfit = lineTotal - lineCost;
+
+                    product.quantity = stock - quantity;
+
+                    preparedItems.push({
+                        productId: product.id,
+                        productName: product.name,
+                        quantity: quantity,
+                        unit: product.unit || "piece",
+                        buyingPrice: buyingPrice,
+                        sellingPrice: sellingPrice,
+                        total: lineTotal,
+                        profit: lineProfit
+                    });
+
+                    total += lineTotal;
+                    totalCost += lineCost;
+                    totalProfit += lineProfit;
+                }
+
+                const saleDate = new Date().toISOString();
+
+                savedTransaction = {
+                    date: saleDate,
+                    items: preparedItems,
+                    total: total,
+                    cost: totalCost,
+                    profit: totalProfit
+                };
+
+                const saveRequest = transactionStore.add(
+                    savedTransaction
+                );
+
+                saveRequest.onsuccess = function() {
+                    const transactionId = saveRequest.result;
+                    savedTransaction.id = transactionId;
+
+                    preparedItems.forEach(item => {
+                        const product = products.find(
+                            p => Number(p.id) === Number(item.productId)
+                        );
+
+                        productStore.put(product);
+
+                        salesStore.add({
+                            ...item,
+                            transactionId: transactionId,
+                            date: saleDate
+                        });
+                    });
+                };
+
+            } catch (error) {
+                validationError = error;
+                transaction.abort();
+            }
+        };
+
+        transaction.oncomplete = function() {
+            resolve(savedTransaction);
+        };
+
+        transaction.onerror = function() {
+            reject(validationError || transaction.error);
+        };
+
+        transaction.onabort = function() {
+            reject(
+                validationError ||
+                transaction.error ||
+                new Error("Basket sale was cancelled.")
+            );
+        };
+    });
+}
+
 async function saveSettings(settings) {
     const database = await getStoreReady();
 
@@ -428,6 +584,7 @@ async function getSettings() {
         request.onerror = () => reject(request.error);
     });
 }
+
 async function restoreShopData(backup) {
     if (!backup || backup.app !== "SPYNET SHOP V2") {
         throw new Error("Invalid Spynet Shop backup file.");
@@ -442,6 +599,13 @@ async function restoreShopData(backup) {
     }
 
     if (
+        backup.transactions !== undefined &&
+        !Array.isArray(backup.transactions)
+    ) {
+        throw new Error("Invalid transactions in backup.");
+    }
+
+    if (
         backup.settings !== null &&
         backup.settings !== undefined &&
         typeof backup.settings !== "object"
@@ -453,7 +617,7 @@ async function restoreShopData(backup) {
 
     return new Promise((resolve, reject) => {
         const transaction = database.transaction(
-            ["products", "sales", "expenses", "settings"],
+            ["products", "sales", "expenses", "settings", "transactions"],
             "readwrite"
         );
 
@@ -461,15 +625,21 @@ async function restoreShopData(backup) {
         const sales = transaction.objectStore("sales");
         const expenses = transaction.objectStore("expenses");
         const settings = transaction.objectStore("settings");
+        const transactions = transaction.objectStore("transactions");
 
         products.clear();
         sales.clear();
         expenses.clear();
         settings.clear();
+        transactions.clear();
 
         backup.products.forEach(item => products.put(item));
         backup.sales.forEach(item => sales.put(item));
         backup.expenses.forEach(item => expenses.put(item));
+
+        (backup.transactions || []).forEach(item => {
+            transactions.put(item);
+        });
 
         if (backup.settings) {
             settings.put(backup.settings);
@@ -483,7 +653,55 @@ async function restoreShopData(backup) {
             transaction.error || new Error("Restore was cancelled.")
         );
     });
-}
+}    
+        
+    
+
+
+        
+        
+        
+    
+        
+    
+
+
+        
+        
+        
+    
+        
+    
+
+    
+
+
+        
+        
+        
+
+        
+        
+    
+        
+
+        
+    
+        
+
+        
+        
+        
+
+        
+
+        
+
+        
+        
+        
+    
+
 window.SpynetDB = {
     openDatabase,
     addProduct,
@@ -491,6 +709,7 @@ window.SpynetDB = {
     deleteProduct,
     updateProduct,
     recordSale,
+  recordBasketSale,
     addExpense,
         getExpenses,
    updateExpense,
