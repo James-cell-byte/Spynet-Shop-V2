@@ -81,6 +81,7 @@ async function addProduct(product) {
 
     const request = store.add({
         name: product.name,
+        category: product.category || "Other",
         buyingPrice: Number(product.buyingPrice),
         sellingPrice: Number(product.sellingPrice),
         quantity: Number(product.quantity),
@@ -157,6 +158,7 @@ async function updateProduct(product) {
     store.put({
         id: Number(product.id),
         name: product.name,
+       category: product.category || "Other",
         buyingPrice: Number(product.buyingPrice),
         sellingPrice: Number(product.sellingPrice),
         quantity: Number(product.quantity),
