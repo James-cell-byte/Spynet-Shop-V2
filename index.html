@@ -272,26 +272,47 @@ footer {
 
     <button class="back" onclick="goHome()">Back to Dashboard</button>
 
-    <div class="card">
-        <h3>Select Products</h3>
+    
+<div class="card">
+    <h3>Find Products</h3>
 
-        <input
-            type="search"
-            id="saleProductSearch"
-            placeholder="Search products..."
-        >
+    <input
+        type="search"
+        id="saleProductSearch"
+        placeholder="Search products..."
+    >
 
-        <div
-            id="saleProductGrid"
-            style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin-top:15px;"
-        >
-            <p>Loading products...</p>
-        </div>
-
-        <select id="saleProduct" style="display:none;">
-            <option value="">Select a product</option>
-        </select>
+    <div id="saleCategoryFilters"
+         style="display:flex; gap:8px; overflow-x:auto; margin-top:12px; padding-bottom:8px;">
+        <button type="button" onclick="filterSaleCategory('All')">All</button>
+        <button type="button" onclick="filterSaleCategory('Food')">Food</button>
+        <button type="button" onclick="filterSaleCategory('Drinks')">Drinks</button>
+        <button type="button" onclick="filterSaleCategory('Household')">Household</button>
+        <button type="button" onclick="filterSaleCategory('Personal Care')">Personal Care</button>
+        <button type="button" onclick="filterSaleCategory('Other')">Other</button>
     </div>
+
+    <h3>⭐ Popular Products</h3>
+    <div id="popularProductsGrid"
+         style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;">
+    </div>
+
+    <h3>🕒 Recently Sold</h3>
+    <div id="recentProductsGrid"
+         style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;">
+    </div>
+
+    <h3>🛒 All Products</h3>
+    <div id="saleProductGrid"
+         style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-top:12px;">
+    </div>
+
+    <select id="saleProduct" style="display:none;">
+        <option value="">Select a product</option>
+    </select>
+</div>
+
+
 
     <div class="card">
         <h3>Selected Product</h3>
