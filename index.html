@@ -885,7 +885,8 @@ if (newMinimumStock === null) return;
     quantity: Number(newQuantity),
     minimumStock: Number(newMinimumStock),
     image: product.image || "",
-    createdAt: product.createdAt
+   category: product.category || "Other",
+        createdAt: product.createdAt
 };
     
         
@@ -995,20 +996,32 @@ item.innerHTML =
     }
 
 
+ let activeSaleCategory = "All";
+
+function filterSaleCategory(category) {
+    activeSaleCategory = category;
+    loadSaleProducts();
+}
+
 async function loadSaleProducts() {
     try {
-        const products = await window.SpynetDB.getProducts();
+        const results = await Promise.all([
+            window.SpynetDB.getProducts(),
+            window.SpynetDB.getSales()
+        ]);
+
+        const products = results[0];
+        const sales = results[1];
 
         const select = document.getElementById("saleProduct");
-        const grid = document.getElementById("saleProductGrid");
+        const allGrid = document.getElementById("saleProductGrid");
+        const popularGrid = document.getElementById("popularProductsGrid");
+        const recentGrid = document.getElementById("recentProductsGrid");
         const search = document.getElementById("saleProductSearch");
         const selectedName = document.getElementById("selectedProductName");
 
-        // Clear old products and prepare the hidden dropdown
         select.innerHTML = '<option value="">Select a product</option>';
-        grid.innerHTML = "";
 
-        // Add each product to the dropdown only once
         products.forEach(function(product) {
             const option = document.createElement("option");
             option.value = product.id;
@@ -1016,107 +1029,191 @@ async function loadSaleProducts() {
             select.appendChild(option);
         });
 
-        function displayProducts(searchText) {
-            grid.innerHTML = "";
+        function createProductCard(product) {
+            const card = document.createElement("button");
+
+            card.type = "button";
+            card.style.background = "#ffffff";
+            card.style.color = "#123d2b";
+            card.style.border = "1px solid #dce5df";
+            card.style.borderRadius = "8px";
+            card.style.padding = "6px";
+            card.style.width = "100%";
+            card.style.minWidth = "0";
+            card.style.textAlign = "center";
+            card.style.overflow = "hidden";
+
+            const image = document.createElement("div");
+
+            image.style.height = "65px";
+            image.style.display = "flex";
+            image.style.alignItems = "center";
+            image.style.justifyContent = "center";
+            image.style.background = "#edf3ef";
+            image.style.borderRadius = "6px";
+            image.style.marginBottom = "5px";
+
+            if (product.image) {
+                const photo = document.createElement("img");
+
+                photo.src = product.image;
+                photo.alt = product.name;
+                photo.style.width = "100%";
+                photo.style.height = "65px";
+                photo.style.objectFit = "contain";
+                photo.style.borderRadius = "6px";
+
+                image.appendChild(photo);
+            } else {
+                image.textContent = "📦";
+                image.style.fontSize = "30px";
+            }
+
+            const name = document.createElement("strong");
+
+            name.textContent = product.name;
+            name.style.display = "block";
+            name.style.fontSize = "12px";
+            name.style.overflowWrap = "anywhere";
+
+            const price = document.createElement("small");
+
+            price.textContent =
+                "MK " + Number(product.sellingPrice).toLocaleString();
+
+            price.style.display = "block";
+            price.style.fontWeight = "bold";
+            price.style.marginTop = "5px";
+
+            const stock = document.createElement("small");
+
+            stock.textContent = "Stock: " + product.quantity;
+            stock.style.display = "block";
+            stock.style.fontSize = "10px";
+
+            card.appendChild(image);
+            card.appendChild(name);
+            card.appendChild(price);
+            card.appendChild(stock);
+
+            card.onclick = function() {
+                select.value = product.id;
+
+                if (selectedName) {
+                    selectedName.textContent =
+                        product.name + " — MK " +
+                        Number(product.sellingPrice).toLocaleString();
+                }
+
+                document.getElementById("saleQuantity").focus();
+            };
+
+            return card;
+        }
+
+        function displayProducts() {
+            allGrid.innerHTML = "";
+
+            const searchText = search.value.toLowerCase();
 
             const filteredProducts = products.filter(function(product) {
-                return product.name.toLowerCase().includes(
-                    searchText.toLowerCase()
-                );
+                const matchesSearch =
+                    product.name.toLowerCase().includes(searchText);
+
+                const matchesCategory =
+                    activeSaleCategory === "All" ||
+                    (product.category || "Other") === activeSaleCategory;
+
+                return matchesSearch && matchesCategory;
             });
 
             if (filteredProducts.length === 0) {
-                grid.textContent = "No matching products found.";
+                allGrid.textContent = "No matching products found.";
                 return;
             }
 
             filteredProducts.forEach(function(product) {
-
-                // Create product card
-                const card = document.createElement("button");
-                card.type = "button";
-                card.style.background = "#ffffff";
-                card.style.color = "#123d2b";
-                card.style.border = "1px solid #dce5df";
-                card.style.padding = "10px";
-                card.style.textAlign = "left";
-
-                // Product image area
-                const image = document.createElement("div");
-                image.style.height = "85px";
-                image.style.display = "flex";
-                image.style.alignItems = "center";
-                image.style.justifyContent = "center";
-                image.style.background = "#edf3ef";
-                image.style.borderRadius = "8px";
-                image.style.marginBottom = "8px";
-
-                if (product.image) {
-                    const photo = document.createElement("img");
-                    photo.src = product.image;
-                    photo.alt = product.name;
-                    photo.style.width = "100%";
-                    photo.style.height = "85px";
-                    photo.style.objectFit = "cover";
-                    photo.style.borderRadius = "8px";
-                    image.appendChild(photo);
-                } else {
-                    image.textContent = "📦";
-                    image.style.fontSize = "35px";
-                }
-
-                // Product name
-                const name = document.createElement("strong");
-                name.textContent = product.name;
-
-                // Selling price
-                const price = document.createElement("p");
-                price.textContent =
-                    "MK " + Number(product.sellingPrice).toLocaleString();
-                price.style.margin = "6px 0";
-
-                // Available stock
-                const stock = document.createElement("small");
-                stock.textContent = "Stock: " + product.quantity;
-
-                // Put everything inside the card
-                card.appendChild(image);
-                card.appendChild(name);
-                card.appendChild(price);
-                card.appendChild(stock);
-
-                // Select product when card is clicked
-                card.onclick = function() {
-                    select.value = product.id;
-
-                    selectedName.textContent =
-                        product.name + " — MK " +
-                        Number(product.sellingPrice).toLocaleString();
-
-                    document.getElementById("saleQuantity").focus();
-                };
-
-                // Display card
-                grid.appendChild(card);
+                allGrid.appendChild(createProductCard(product));
             });
         }
 
-        // Search products as the user types
-        search.oninput = function() {
-            displayProducts(search.value);
-        };
+        // POPULAR PRODUCTS
+        popularGrid.innerHTML = "";
 
-        // Display all products initially
-        displayProducts(search.value);
+        const salesCount = {};
+
+        sales.forEach(function(sale) {
+            const id = String(sale.productId);
+
+            salesCount[id] =
+                (salesCount[id] || 0) + Number(sale.quantity || 0);
+        });
+
+        const popularProducts = products
+            .filter(function(product) {
+                return salesCount[String(product.id)] > 0;
+            })
+            .sort(function(a, b) {
+                return salesCount[String(b.id)] -
+                       salesCount[String(a.id)];
+            })
+            .slice(0, 6);
+
+        if (popularProducts.length === 0) {
+            popularGrid.textContent = "Popular products will appear here after sales.";
+        } else {
+            popularProducts.forEach(function(product) {
+                popularGrid.appendChild(createProductCard(product));
+            });
+        }
+
+        // RECENTLY SOLD
+        recentGrid.innerHTML = "";
+
+        const sortedSales = sales.slice().sort(function(a, b) {
+            return new Date(b.date || 0) - new Date(a.date || 0);
+        });
+
+        const recentIds = [];
+        const recentProducts = [];
+
+        sortedSales.forEach(function(sale) {
+            const id = String(sale.productId);
+
+            if (!recentIds.includes(id)) {
+                recentIds.push(id);
+
+                const product = products.find(function(item) {
+                    return String(item.id) === id;
+                });
+
+                if (product) {
+                    recentProducts.push(product);
+                }
+            }
+        });
+
+        recentProducts.slice(0, 6).forEach(function(product) {
+            recentGrid.appendChild(createProductCard(product));
+        });
+
+        if (recentProducts.length === 0) {
+            recentGrid.textContent = "Recently sold products will appear here.";
+        }
+
+        // ALL PRODUCTS
+        displayProducts();
+
+        search.oninput = displayProducts;
 
         if (products.length === 0) {
-            grid.textContent = "No products available. Add products first.";
+            allGrid.textContent = "No products available. Add products first.";
         }
 
     } catch (error) {
         alert("Could not load sale products: " + error.message);
     }
-}
+                               }   
 
 
 
