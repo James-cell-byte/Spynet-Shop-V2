@@ -761,43 +761,56 @@ async function saveProduct() {
             }
 
             imageData = await new Promise((resolve, reject) => {
-                const reader = new FileReader();
+    const photo = new Image();
+    const objectUrl = URL.createObjectURL(file);
 
-                reader.onload = function() {
-                    const photo = new Image();
+    photo.onload = function() {
+        try {
+            const maxSize = 600;
 
-                    photo.onload = function() {
-                        const maxSize = 600;
-                        const scale = Math.min(
-                            1,
-                            maxSize / Math.max(photo.width, photo.height)
-                        );
+            const scale = Math.min(
+                1,
+                maxSize / Math.max(photo.width, photo.height)
+            );
 
-                        const canvas = document.createElement("canvas");
-                        canvas.width = Math.round(photo.width * scale);
-                        canvas.height = Math.round(photo.height * scale);
+            const canvas = document.createElement("canvas");
 
-                        const context = canvas.getContext("2d");
-                        context.drawImage(
-                            photo, 0, 0, canvas.width, canvas.height
-                        );
+            canvas.width = Math.round(photo.width * scale);
+            canvas.height = Math.round(photo.height * scale);
 
-                        resolve(canvas.toDataURL("image/jpeg", 0.7));
-                    };
+            const context = canvas.getContext("2d");
 
-                    photo.onerror = () => reject(
-                        new Error("Could not read the selected photo.")
-                    );
+            if (!context) {
+                throw new Error("Could not prepare the photo.");
+            }
 
-                    photo.src = reader.result;
-                };
+            context.drawImage(
+                photo,
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
 
-                reader.onerror = () => reject(
-                    new Error("Could not load the selected file.")
-                );
+            const savedImage = canvas.toDataURL("image/jpeg", 0.7);
 
-                reader.readAsDataURL(file);
-            });
+            URL.revokeObjectURL(objectUrl);
+
+            resolve(savedImage);
+
+        } catch (error) {
+            URL.revokeObjectURL(objectUrl);
+            reject(error);
+        }
+    };
+
+    photo.onerror = function() {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error("Could not open the selected photo."));
+    };
+
+    photo.src = objectUrl;
+});
         }
 
         await window.SpynetDB.addProduct({
