@@ -202,7 +202,15 @@ footer {
     <label>Product Name</label>
     <input id="productName" type="text"
            placeholder="Enter product name">
-<label>Product Photo (optional)</label>
+<label>Product Category</label>
+<select id="productCategory">
+    <option value="Food">Food</option>
+    <option value="Drinks">Drinks</option>
+    <option value="Household">Household</option>
+    <option value="Personal Care">Personal Care</option>
+    <option value="Other" selected>Other</option>
+</select>
+    <label>Product Photo (optional)</label>
 <input
     id="productImage"
     type="file"
@@ -706,6 +714,7 @@ function openPage(pageId) {
 
 async function saveProduct() {
     const name = document.getElementById("productName").value.trim();
+   const category = document.getElementById("productCategory").value;
     const buyingPrice = Number(document.getElementById("buyingPrice").value);
     const sellingPrice = Number(document.getElementById("sellingPrice").value);
     const quantity = Number(document.getElementById("productQuantity").value);
@@ -772,6 +781,7 @@ async function saveProduct() {
 
         await window.SpynetDB.addProduct({
             name: name,
+            category: category,
             buyingPrice: buyingPrice,
             sellingPrice: sellingPrice,
             quantity: quantity,
@@ -782,6 +792,7 @@ async function saveProduct() {
         alert("Product saved successfully!");
 
         document.getElementById("productName").value = "";
+        document.getElementById("productCategory").value = "Other";
         document.getElementById("buyingPrice").value = "";
         document.getElementById("sellingPrice").value = "";
         document.getElementById("productQuantity").value = "";
