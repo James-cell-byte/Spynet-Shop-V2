@@ -721,6 +721,7 @@ async function clearTestData() {
     });
 }
 
+
 async function restoreShopData(backup) {
     if (!backup || backup.app !== "SPYNET SHOP V2") {
         throw new Error("Invalid Spynet Shop backup file.");
@@ -742,9 +743,19 @@ async function restoreShopData(backup) {
     }
 
     if (
+        backup.fundTransactions !== undefined &&
+        !Array.isArray(backup.fundTransactions)
+    ) {
+        throw new Error("Invalid fund transactions in backup.");
+    }
+
+    if (
         backup.settings !== null &&
         backup.settings !== undefined &&
-        typeof backup.settings !== "object"
+        (
+            typeof backup.settings !== "object" ||
+            Array.isArray(backup.settings)
+        )
     ) {
         throw new Error("Invalid settings in backup.");
     }
@@ -753,7 +764,14 @@ async function restoreShopData(backup) {
 
     return new Promise((resolve, reject) => {
         const transaction = database.transaction(
-            ["products", "sales", "expenses", "settings", "transactions"],
+            [
+                "products",
+                "sales",
+                "expenses",
+                "settings",
+                "transactions",
+                "fundTransactions"
+            ],
             "readwrite"
         );
 
@@ -762,12 +780,14 @@ async function restoreShopData(backup) {
         const expenses = transaction.objectStore("expenses");
         const settings = transaction.objectStore("settings");
         const transactions = transaction.objectStore("transactions");
+        const fundTransactions = transaction.objectStore("fundTransactions");
 
         products.clear();
         sales.clear();
         expenses.clear();
         settings.clear();
         transactions.clear();
+        fundTransactions.clear();
 
         backup.products.forEach(item => products.put(item));
         backup.sales.forEach(item => sales.put(item));
@@ -775,6 +795,10 @@ async function restoreShopData(backup) {
 
         (backup.transactions || []).forEach(item => {
             transactions.put(item);
+        });
+
+        (backup.fundTransactions || []).forEach(item => {
+            fundTransactions.put(item);
         });
 
         if (backup.settings) {
@@ -789,7 +813,8 @@ async function restoreShopData(backup) {
             transaction.error || new Error("Restore was cancelled.")
         );
     });
-}    
+}
+ 
         
     
 
