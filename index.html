@@ -1936,7 +1936,212 @@ if (activeWeekdays.length === 0) {
 
     weekdayContainer.innerHTML = weekdayHTML;
 }
+// MONTHLY PROFIT PERFORMANCE ANALYSIS
 
+const monthlyTotals = {};
+
+dailyRows.forEach(function(day) {
+    const monthKey = day.date.substring(0, 7);
+
+    if (!monthlyTotals[monthKey]) {
+        monthlyTotals[monthKey] = {
+            revenue: 0,
+            grossProfit: 0,
+            expenses: 0,
+            netProfit: 0,
+            recordedDays: 0
+        };
+    }
+
+    monthlyTotals[monthKey].revenue += day.revenue;
+    monthlyTotals[monthKey].grossProfit += day.grossProfit;
+    monthlyTotals[monthKey].expenses += day.expenses;
+    monthlyTotals[monthKey].netProfit += day.netProfit;
+    monthlyTotals[monthKey].recordedDays++;
+});
+
+const monthlyRows = Object.keys(monthlyTotals)
+    .sort()
+    .map(function(monthKey) {
+        const month = monthlyTotals[monthKey];
+
+        const parts = monthKey.split("-");
+
+        const monthName = new Date(
+            Number(parts[0]),
+            Number(parts[1]) - 1,
+            1
+        ).toLocaleDateString("en-GB", {
+            month: "long",
+            year: "numeric"
+        });
+
+        return {
+            key: monthKey,
+            name: monthName,
+            revenue: month.revenue,
+            grossProfit: month.grossProfit,
+            expenses: month.expenses,
+            netProfit: month.netProfit,
+            recordedDays: month.recordedDays
+        };
+    });
+
+const monthlyContainer =
+    document.getElementById("monthlyProfitAnalysis");
+
+if (monthlyRows.length === 0) {
+    monthlyContainer.innerHTML =
+        "<p>No monthly performance data available yet.</p>";
+} else {
+    const bestMonth = monthlyRows.reduce(function(best, month) {
+        return month.netProfit > best.netProfit ? month : best;
+    });
+
+    const worstMonth = monthlyRows.reduce(function(worst, month) {
+        return month.netProfit < worst.netProfit ? month : worst;
+    });
+
+    let monthlyHTML = `
+        <p><strong>Best-performing month:</strong>
+        ${bestMonth.name} — MK ${Math.round(bestMonth.netProfit).toLocaleString()}</p>
+
+        <p><strong>Lowest-performing month:</strong>
+        ${worstMonth.name} — MK ${Math.round(worstMonth.netProfit).toLocaleString()}</p>
+
+        <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Recorded Days</th>
+                    <th>Revenue</th>
+                    <th>Gross Profit</th>
+                    <th>Expenses</th>
+                    <th>Net Profit</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    monthlyRows.forEach(function(month) {
+        monthlyHTML += `
+            <tr>
+                <td>${month.name}</td>
+                <td>${month.recordedDays}</td>
+                <td>MK ${Math.round(month.revenue).toLocaleString()}</td>
+                <td>MK ${Math.round(month.grossProfit).toLocaleString()}</td>
+                <td>MK ${Math.round(month.expenses).toLocaleString()}</td>
+                <td>MK ${Math.round(month.netProfit).toLocaleString()}</td>
+            </tr>
+        `;
+    });
+
+    monthlyHTML += `
+            </tbody>
+        </table>
+        </div>
+    `;
+
+    monthlyContainer.innerHTML = monthlyHTML;
+    }
+   // YEARLY PROFIT PERFORMANCE ANALYSIS
+
+const yearlyTotals = {};
+
+dailyRows.forEach(function(day) {
+    const yearKey = day.date.substring(0, 4);
+
+    if (!yearlyTotals[yearKey]) {
+        yearlyTotals[yearKey] = {
+            revenue: 0,
+            grossProfit: 0,
+            expenses: 0,
+            netProfit: 0,
+            recordedDays: 0
+        };
+    }
+
+    yearlyTotals[yearKey].revenue += day.revenue;
+    yearlyTotals[yearKey].grossProfit += day.grossProfit;
+    yearlyTotals[yearKey].expenses += day.expenses;
+    yearlyTotals[yearKey].netProfit += day.netProfit;
+    yearlyTotals[yearKey].recordedDays++;
+});
+
+const yearlyRows = Object.keys(yearlyTotals)
+    .sort()
+    .map(function(yearKey) {
+        const year = yearlyTotals[yearKey];
+
+        return {
+            name: yearKey,
+            revenue: year.revenue,
+            grossProfit: year.grossProfit,
+            expenses: year.expenses,
+            netProfit: year.netProfit,
+            recordedDays: year.recordedDays
+        };
+    });
+
+const yearlyContainer =
+    document.getElementById("yearlyProfitAnalysis");
+
+if (yearlyRows.length === 0) {
+    yearlyContainer.innerHTML =
+        "<p>No yearly performance data available yet.</p>";
+} else {
+    const bestYear = yearlyRows.reduce(function(best, year) {
+        return year.netProfit > best.netProfit ? year : best;
+    });
+
+    const worstYear = yearlyRows.reduce(function(worst, year) {
+        return year.netProfit < worst.netProfit ? year : worst;
+    });
+
+    let yearlyHTML = `
+        <p><strong>Best-performing year:</strong>
+        ${bestYear.name} — MK ${Math.round(bestYear.netProfit).toLocaleString()}</p>
+
+        <p><strong>Lowest-performing year:</strong>
+        ${worstYear.name} — MK ${Math.round(worstYear.netProfit).toLocaleString()}</p>
+
+        <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Year</th>
+                    <th>Recorded Days</th>
+                    <th>Revenue</th>
+                    <th>Gross Profit</th>
+                    <th>Expenses</th>
+                    <th>Net Profit</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    yearlyRows.forEach(function(year) {
+        yearlyHTML += `
+            <tr>
+                <td>${year.name}</td>
+                <td>${year.recordedDays}</td>
+                <td>MK ${Math.round(year.revenue).toLocaleString()}</td>
+                <td>MK ${Math.round(year.grossProfit).toLocaleString()}</td>
+                <td>MK ${Math.round(year.expenses).toLocaleString()}</td>
+                <td>MK ${Math.round(year.netProfit).toLocaleString()}</td>
+            </tr>
+        `;
+    });
+
+    yearlyHTML += `
+            </tbody>
+        </table>
+        </div>
+    `;
+
+    yearlyContainer.innerHTML = yearlyHTML;
+}
     } catch (error) {
         alert("Could not load financial reports: " + error.message);
     }
