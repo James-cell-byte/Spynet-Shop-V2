@@ -1664,56 +1664,57 @@ async function loadReports() {
 
         const netProfit = grossProfit - totalExpenses;
 
-        // Read the saved profit allocation percentages
-        const reinvestmentPercent = Number(settings?.reinvestment ?? 60);
-        const emergencyPercent = Number(settings?.emergency ?? 20);
-        const businessExpensesPercent = Number(settings?.businessExpenses ?? 20);
-// Update allocation headings using saved percentages
-document.getElementById("reinvestmentLabel").textContent =
-    "Reinvestment (" + reinvestmentPercent + "%)";
+        // APPROVED PROFIT ALLOCATION: 42% / 18% / 10% / 30%
 
-document.getElementById("emergencyLabel").textContent =
-    "Emergency Savings (" + emergencyPercent + "%)";
+const availableProfit = Math.max(0, netProfit);
 
-document.getElementById("businessExpensesLabel").textContent =
-    "Business Expenses Reserve (" + businessExpensesPercent + "%)";
-        // Allocate only positive net profit
-        const availableProfit = Math.max(0, netProfit);
+const shopInvestmentAmount =
+    Math.round(availableProfit * 42 / 100);
 
-        const reinvestmentAmount =
-            availableProfit * reinvestmentPercent / 100;
+const nextBusinessAmount =
+    Math.round(availableProfit * 18 / 100);
 
-        const emergencyAmount =
-            availableProfit * emergencyPercent / 100;
+const emergencyAmount =
+    Math.round(availableProfit * 10 / 100);
 
-        const businessExpensesAmount =
-            availableProfit * businessExpensesPercent / 100;
+const ownerAmount = Math.max(
+    0,
+    Math.round(availableProfit) -
+    shopInvestmentAmount -
+    nextBusinessAmount -
+    emergencyAmount
+);
 
-        // Display financial reports
-        document.getElementById("reportRevenue").textContent =
-            "MK " + revenue.toLocaleString();
+// Display financial reports
 
-        document.getElementById("reportCost").textContent =
-            "MK " + cost.toLocaleString();
+document.getElementById("reportRevenue").textContent =
+    "MK " + revenue.toLocaleString();
 
-        document.getElementById("reportGrossProfit").textContent =
-            "MK " + grossProfit.toLocaleString();
+document.getElementById("reportCost").textContent =
+    "MK " + cost.toLocaleString();
 
-        document.getElementById("reportExpenses").textContent =
-            "MK " + totalExpenses.toLocaleString();
+document.getElementById("reportGrossProfit").textContent =
+    "MK " + grossProfit.toLocaleString();
 
-        document.getElementById("reportNetProfit").textContent =
-            "MK " + netProfit.toLocaleString();
+document.getElementById("reportExpenses").textContent =
+    "MK " + totalExpenses.toLocaleString();
 
-        // Display the 60/20/20 allocations
-        document.getElementById("reportReinvestment").textContent =
-            "MK " + Math.round(reinvestmentAmount).toLocaleString();
+document.getElementById("reportNetProfit").textContent =
+    "MK " + netProfit.toLocaleString();
 
-        document.getElementById("reportEmergency").textContent =
-            "MK " + Math.round(emergencyAmount).toLocaleString();
+// Display the four approved allocations
 
-        document.getElementById("reportBusinessExpenses").textContent =
-            "MK " + Math.round(businessExpensesAmount).toLocaleString();
+document.getElementById("reportShopInvestment").textContent =
+    "MK " + shopInvestmentAmount.toLocaleString();
+
+document.getElementById("reportNextBusiness").textContent =
+    "MK " + nextBusinessAmount.toLocaleString();
+
+document.getElementById("reportEmergency").textContent =
+    "MK " + emergencyAmount.toLocaleString();
+
+document.getElementById("reportOwner").textContent =
+    "MK " + ownerAmount.toLocaleString();
 // DAILY PROFIT PERFORMANCE ANALYSIS
 
 const dailyTotals = {};
