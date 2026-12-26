@@ -1709,7 +1709,123 @@ document.getElementById("businessExpensesLabel").textContent =
 
         document.getElementById("reportBusinessExpenses").textContent =
             "MK " + Math.round(businessExpensesAmount).toLocaleString();
+// DAILY PROFIT PERFORMANCE ANALYSIS
 
+const dailyTotals = {};
+
+sales.forEach(function(sale) {
+    const date = new Date(sale.date);
+
+    if (isNaN(date.getTime())) return;
+
+    const dateKey =
+        date.getFullYear() + "-" +
+        String(date.getMonth() + 1).padStart(2, "0") + "-" +
+        String(date.getDate()).padStart(2, "0");
+
+    if (!dailyTotals[dateKey]) {
+        dailyTotals[dateKey] = {
+            revenue: 0,
+            grossProfit: 0,
+            expenses: 0
+        };
+    }
+
+    dailyTotals[dateKey].revenue += Number(sale.total) || 0;
+    dailyTotals[dateKey].grossProfit += Number(sale.profit) || 0;
+});
+
+expenses.forEach(function(expense) {
+    const date = new Date(expense.date);
+
+    if (isNaN(date.getTime())) return;
+
+    const dateKey =
+        date.getFullYear() + "-" +
+        String(date.getMonth() + 1).padStart(2, "0") + "-" +
+        String(date.getDate()).padStart(2, "0");
+
+    if (!dailyTotals[dateKey]) {
+        dailyTotals[dateKey] = {
+            revenue: 0,
+            grossProfit: 0,
+            expenses: 0
+        };
+    }
+
+    dailyTotals[dateKey].expenses += Number(expense.amount) || 0;
+});
+
+const dailyRows = Object.keys(dailyTotals)
+    .sort()
+    .map(function(dateKey) {
+        const day = dailyTotals[dateKey];
+
+        return {
+            date: dateKey,
+            revenue: day.revenue,
+            grossProfit: day.grossProfit,
+            expenses: day.expenses,
+            netProfit: day.grossProfit - day.expenses
+        };
+    });
+
+const dailyContainer =
+    document.getElementById("dailyProfitAnalysis");
+
+if (dailyRows.length === 0) {
+    dailyContainer.innerHTML =
+        "<p>No sales or expenses recorded for this period yet.</p>";
+} else {
+    const bestDay = dailyRows.reduce((best, day) =>
+        day.netProfit > best.netProfit ? day : best
+    );
+
+    const worstDay = dailyRows.reduce((worst, day) =>
+        day.netProfit < worst.netProfit ? day : worst
+    );
+
+    let dailyHTML = `
+        <p><strong>Best-performing date:</strong>
+        ${bestDay.date} — MK ${Math.round(bestDay.netProfit).toLocaleString()}</p>
+
+        <p><strong>Lowest-performing date:</strong>
+        ${worstDay.date} — MK ${Math.round(worstDay.netProfit).toLocaleString()}</p>
+
+        <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Revenue</th>
+                    <th>Gross Profit</th>
+                    <th>Expenses</th>
+                    <th>Net Profit</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    dailyRows.forEach(function(day) {
+        dailyHTML += `
+            <tr>
+                <td>${day.date}</td>
+                <td>MK ${Math.round(day.revenue).toLocaleString()}</td>
+                <td>MK ${Math.round(day.grossProfit).toLocaleString()}</td>
+                <td>MK ${Math.round(day.expenses).toLocaleString()}</td>
+                <td>MK ${Math.round(day.netProfit).toLocaleString()}</td>
+            </tr>
+        `;
+    });
+
+    dailyHTML += `
+            </tbody>
+        </table>
+        </div>
+    `;
+
+    dailyContainer.innerHTML = dailyHTML;
+    }
     } catch (error) {
         alert("Could not load financial reports: " + error.message);
     }
