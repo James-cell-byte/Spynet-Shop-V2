@@ -617,6 +617,86 @@ async function getSettings() {
     });
 }
 
+async function addFundTransaction(entry) {
+    const validFunds = [
+        "shopInvestment",
+        "nextBusiness",
+        "emergency",
+        "owner"
+    ];
+
+    const validTypes = [
+        "allocation",
+        "contribution",
+        "withdrawal"
+    ];
+
+    const fund = String(entry.fund || "");
+    const type = String(entry.type || "");
+    const amount = Number(entry.amount);
+
+    if (!validFunds.includes(fund)) {
+        throw new Error("Invalid fund.");
+    }
+
+    if (!validTypes.includes(type)) {
+        throw new Error("Invalid transaction type.");
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        throw new Error("Enter a valid amount.");
+    }
+
+    const database = await getStoreReady();
+    const transaction = database.transaction(
+        "fundTransactions",
+        "readwrite"
+    );
+
+    const request = transaction.objectStore("fundTransactions").add({
+        fund: fund,
+        type: type,
+        amount: amount,
+        date: entry.date || new Date().toISOString(),
+        reason: String(entry.reason || "")
+    });
+
+    return new Promise((resolve, reject) => {
+    let savedId;
+
+    request.onsuccess = () => {
+        savedId = request.result;
+    };
+
+    transaction.oncomplete = () => {
+        resolve(savedId);
+    };
+
+    transaction.onerror = () => reject(transaction.error);
+
+    transaction.onabort = () => {
+        reject(transaction.error || new Error("Saving fund transaction failed."));
+    };
+});
+}
+
+async function getFundTransactions() {
+    const database = await getStoreReady();
+
+    const transaction = database.transaction(
+        "fundTransactions",
+        "readonly"
+    );
+
+    const request = transaction.objectStore("fundTransactions").getAll();
+
+    return new Promise((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error);
+        transaction.onabort = () => reject(transaction.error);
+    });
+}
+
 async function clearTestData() {
     const database = await getStoreReady();
 
@@ -773,9 +853,10 @@ deleteExpense,
     getSales,
      getTransactions, 
     saveSettings,
-    getSettings,
-        restoreShopData,
-    clearTestData
+getSettings,
+addFundTransaction,
+getFundTransactions,
+restoreShopData,
 }; 
     
 
