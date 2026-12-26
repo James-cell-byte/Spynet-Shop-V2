@@ -2438,25 +2438,25 @@ async function ownerResetShopData() {
     
 
 
+
 async function backupShopData() {
     try {
         const products = await window.SpynetDB.getProducts();
         const sales = await window.SpynetDB.getSales();
-      const transactions = await window.SpynetDB.getTransactions();
+        const transactions = await window.SpynetDB.getTransactions();
         const expenses = await window.SpynetDB.getExpenses();
         const settings = await window.SpynetDB.getSettings();
+        const fundTransactions = await window.SpynetDB.getFundTransactions();
 
         const backup = {
             app: "SPYNET SHOP V2",
             backupDate: new Date().toISOString(),
             products: products,
-sales: sales,
-transactions: transactions,
-expenses: expenses,
-settings: settings
-            
-            
-            
+            sales: sales,
+            transactions: transactions,
+            expenses: expenses,
+            settings: settings,
+            fundTransactions: fundTransactions
         };
 
         const file = new Blob(
@@ -2476,8 +2476,8 @@ settings: settings
         document.body.removeChild(link);
 
         setTimeout(function() {
-    URL.revokeObjectURL(url);
-}, 1000);
+            URL.revokeObjectURL(url);
+        }, 1000);
 
         alert("Spynet Shop backup downloaded successfully!");
 
@@ -2485,6 +2485,7 @@ settings: settings
         alert("Backup failed: " + error.message);
     }
 }
+
     
     
 
