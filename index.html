@@ -1824,12 +1824,124 @@ if (dailyRows.length === 0) {
         </div>
     `;
 
+    
     dailyContainer.innerHTML = dailyHTML;
     }
+
+// WEEKDAY PROFIT PERFORMANCE ANALYSIS
+
+const weekdayNames = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+];
+
+const weekdayTotals = weekdayNames.map(function(name) {
+    return {
+        name: name,
+        revenue: 0,
+        grossProfit: 0,
+        expenses: 0,
+        netProfit: 0,
+        recordedDays: 0
+    };
+});
+
+dailyRows.forEach(function(day) {
+    const date = new Date(day.date + "T00:00:00");
+
+    if (isNaN(date.getTime())) return;
+
+    // Convert Sunday-first numbering to Monday-first
+    const weekdayIndex = (date.getDay() + 6) % 7;
+
+    const weekday = weekdayTotals[weekdayIndex];
+
+    weekday.revenue += day.revenue;
+    weekday.grossProfit += day.grossProfit;
+    weekday.expenses += day.expenses;
+    weekday.netProfit += day.netProfit;
+    weekday.recordedDays++;
+});
+
+const activeWeekdays = weekdayTotals.filter(function(day) {
+    return day.recordedDays > 0;
+});
+
+const weekdayContainer =
+    document.getElementById("weekdayProfitAnalysis");
+
+if (activeWeekdays.length === 0) {
+    weekdayContainer.innerHTML =
+        "<p>No weekday performance data available yet.</p>";
+} else {
+    const bestWeekday = activeWeekdays.reduce(function(best, day) {
+        return day.netProfit > best.netProfit ? day : best;
+    });
+
+    const worstWeekday = activeWeekdays.reduce(function(worst, day) {
+        return day.netProfit < worst.netProfit ? day : worst;
+    });
+
+    let weekdayHTML = `
+        <p><strong>Best-performing weekday:</strong>
+        ${bestWeekday.name} — MK ${Math.round(bestWeekday.netProfit).toLocaleString()}</p>
+
+        <p><strong>Lowest-performing weekday:</strong>
+        ${worstWeekday.name} — MK ${Math.round(worstWeekday.netProfit).toLocaleString()}</p>
+
+        <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Weekday</th>
+                    <th>Recorded Days</th>
+                    <th>Revenue</th>
+                    <th>Gross Profit</th>
+                    <th>Expenses</th>
+                    <th>Net Profit</th>
+                    <th>Average Net Profit</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    weekdayTotals.forEach(function(day) {
+        const averageNetProfit = day.recordedDays > 0
+            ? day.netProfit / day.recordedDays
+            : 0;
+
+        weekdayHTML += `
+            <tr>
+                <td>${day.name}</td>
+                <td>${day.recordedDays}</td>
+                <td>MK ${Math.round(day.revenue).toLocaleString()}</td>
+                <td>MK ${Math.round(day.grossProfit).toLocaleString()}</td>
+                <td>MK ${Math.round(day.expenses).toLocaleString()}</td>
+                <td>MK ${Math.round(day.netProfit).toLocaleString()}</td>
+                <td>MK ${Math.round(averageNetProfit).toLocaleString()}</td>
+            </tr>
+        `;
+    });
+
+    weekdayHTML += `
+            </tbody>
+        </table>
+        </div>
+    `;
+
+    weekdayContainer.innerHTML = weekdayHTML;
+}
+
     } catch (error) {
         alert("Could not load financial reports: " + error.message);
     }
 }
+
 
             
             
