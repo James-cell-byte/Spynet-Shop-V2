@@ -886,7 +886,7 @@ async function saveProduct() {
 async function loadProducts() {
     try {
         const products = await window.SpynetDB.getProducts();
-       alert("Database records found: " + products.length);
+       
         const list = document.getElementById("productList");
 
         list.innerHTML = "";
