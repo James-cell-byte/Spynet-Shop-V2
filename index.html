@@ -2619,6 +2619,31 @@ async function resetUserPassword() {
 
     alert("Password reset instructions have been sent to your email.");
 }
+function updateLoginView(session) {
+    const loginScreen = document.getElementById("loginScreen");
+    const dashboard = document.getElementById("dashboard");
+
+    if (session) {
+        loginScreen.style.display = "none";
+        dashboard.style.display = "block";
+    } else {
+        loginScreen.style.display = "block";
+        dashboard.style.display = "none";
+    }
+}
+
+window.supabaseClient.auth.onAuthStateChange(function(event, session) {
+    updateLoginView(session);
+});
+
+window.supabaseClient.auth.getSession().then(function(result) {
+    if (result.error) {
+        console.error("Session check failed:", result.error);
+        return;
+    }
+
+    updateLoginView(result.data.session);
+});
 </script>
 </body>
 </html>
