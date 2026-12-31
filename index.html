@@ -2578,6 +2578,47 @@ if ("serviceWorker" in navigator) {
             });
     });
 }
+async function signInUser() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    if (!email || !password) {
+        alert("Please enter your email and password.");
+        return;
+    }
+
+    const { data, error } = await window.supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        alert("Login failed: " + error.message);
+        return;
+    }
+
+    alert("Login successful. Welcome to Spynet Shop!");
+}
+
+async function resetUserPassword() {
+    const email = document.getElementById("loginEmail").value.trim();
+
+    if (!email) {
+        alert("Please enter your email address first.");
+        return;
+    }
+
+    const { error } = await window.supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+    });
+
+    if (error) {
+        alert("Password reset failed: " + error.message);
+        return;
+    }
+
+    alert("Password reset instructions have been sent to your email.");
+}
 </script>
 </body>
 </html>
