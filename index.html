@@ -578,9 +578,7 @@ footer {
 <script src="./database.js"></script>
 <script src="./cloud-sync.js"></script>
 <script>
-window.SpynetDB.openDatabase().then(function() {
-    loadDashboard();
-}).catch(function(error) {
+window.SpynetDB.openDatabase().catch(function(error) {
     console.error("Database error:", error);
     alert("Could not open shop database.");
 });
