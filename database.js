@@ -860,7 +860,51 @@ async function restoreShopData(backup) {
 
         
         
-        
+async function getAllDataSnapshot() {
+    const database = await getStoreReady();
+
+    const storeNames = [
+        "products",
+        "sales",
+        "transactions",
+        "expenses",
+        "settings",
+        "fundTransactions"
+    ];
+
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(
+            storeNames,
+            "readonly"
+        );
+
+        const snapshot = {};
+
+        storeNames.forEach(name => {
+            const request = transaction.objectStore(name).getAll();
+
+            request.onsuccess = () => {
+                snapshot[name] = request.result || [];
+            };
+
+            request.onerror = () => {
+                reject(request.error);
+            };
+        });
+
+        transaction.oncomplete = () => {
+            resolve(snapshot);
+        };
+
+        transaction.onerror = () => {
+            reject(transaction.error);
+        };
+
+        transaction.onabort = () => {
+            reject(transaction.error);
+        };
+    });
+}        
     
 
 window.SpynetDB = {
@@ -881,8 +925,10 @@ deleteExpense,
 getSettings,
 addFundTransaction,
 getFundTransactions,
-restoreShopData,
+getAllDataSnapshot,
+    restoreShopData,
 clearTestData,
+
 };
     
 
