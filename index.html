@@ -2635,19 +2635,34 @@ async function resetUserPassword() {
 
     alert("Password reset instructions have been sent to your email.");
 }
-function updateLoginView(session) {
+let lastDashboardUserId = null;
+
+async function updateLoginView(session) {
     const loginScreen = document.getElementById("loginScreen");
     const dashboard = document.getElementById("dashboard");
 
     if (session) {
         loginScreen.style.display = "none";
         dashboard.style.display = "block";
+
+        if (lastDashboardUserId !== session.user.id) {
+            lastDashboardUserId = session.user.id;
+
+            try {
+                await window.SpynetDB.openDatabase();
+                await loadDashboard();
+            } catch (error) {
+                console.error("Dashboard loading failed:", error);
+                alert("Could not load shop dashboard.");
+            }
+        }
+
     } else {
+        lastDashboardUserId = null;
         loginScreen.style.display = "block";
         dashboard.style.display = "none";
     }
 }
-
 window.supabaseClient.auth.onAuthStateChange(function(event, session) {
     updateLoginView(session);
 });
