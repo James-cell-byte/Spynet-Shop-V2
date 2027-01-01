@@ -2599,7 +2599,23 @@ async function signInUser() {
         return;
     }
 
-    alert("Login successful. Welcome to Spynet Shop!");
+    try {
+        const result = await window.SpynetCloud.testConnection();
+
+        alert(
+            "Login successful!\n\n" +
+            "Cloud connection successful!\n" +
+            "Shop: " + result.shop.name
+        );
+
+    } catch (error) {
+        console.error("Cloud connection test failed:", error);
+
+        alert(
+            "Login successful, but cloud connection failed:\n" +
+            error.message
+        );
+    }
 }
 
 async function resetUserPassword() {
