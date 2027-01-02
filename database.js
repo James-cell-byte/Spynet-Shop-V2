@@ -860,6 +860,98 @@ async function restoreShopData(backup) {
 
         
 
+
+async function mergeCloudData(cloudData) {
+
+    const storeMap = {
+        products: cloudData.products,
+        sales: cloudData.sales,
+        transactions: cloudData.transactions,
+        expenses: cloudData.expenses,
+        settings: cloudData.settings,
+        fundTransactions: cloudData.fundTransactions
+    };
+
+    // Validate all incoming records before changing local data.
+
+    for (const [storeName, records] of Object.entries(storeMap)) {
+
+        if (!Array.isArray(records)) {
+            throw new Error("Invalid cloud records for " + storeName);
+        }
+
+        for (const record of records) {
+            if (
+                !record ||
+                typeof record !== "object" ||
+                record.id === undefined ||
+                record.id === null
+            ) {
+                throw new Error(
+                    "Invalid record ID in " + storeName
+                );
+            }
+        }
+    }
+
+    const database = await getStoreReady();
+
+    return new Promise((resolve, reject) => {
+
+        const storeNames = Object.keys(storeMap);
+
+        const transaction = database.transaction(
+            storeNames,
+            "readwrite"
+        );
+
+        const results = {};
+
+        for (const storeName of storeNames) {
+
+            results[storeName] = {
+                downloaded: 0,
+                skipped: 0
+            };
+
+            const store = transaction.objectStore(storeName);
+
+            for (const record of storeMap[storeName]) {
+
+                const request = store.get(record.id);
+
+                request.onsuccess = function() {
+
+                    if (request.result !== undefined) {
+
+                        results[storeName].skipped++;
+
+                    } else {
+
+                        store.add(record);
+
+                        results[storeName].downloaded++;
+                    }
+                };
+            }
+        }
+
+        transaction.oncomplete = () => {
+            resolve(results);
+        };
+
+        transaction.onerror = () => {
+            reject(transaction.error);
+        };
+
+        transaction.onabort = () => {
+            reject(
+                transaction.error ||
+                new Error("Cloud data merge was cancelled.")
+            );
+        };
+    });
+}
         
         
 async function getAllDataSnapshot() {
