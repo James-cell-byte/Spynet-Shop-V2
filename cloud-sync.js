@@ -2,6 +2,8 @@
 
 const SPYNET_SHOP_ID = "907ec473-14a7-43d9-a1d4-6f79039e361f";
 
+let spynetRealtimeChannel = null;
+
 window.SpynetCloud = {
 
     async testConnection() {
@@ -216,5 +218,64 @@ window.SpynetCloud = {
     }
 
 };
+// SPYNET REALTIME LISTENER
 
+window.SpynetCloud.startRealtime = async function() {
+
+    const client = window.supabaseClient;
+
+    if (!client) {
+        throw new Error("Supabase client not found.");
+    }
+
+    await this.testConnection();
+
+    // Prevent duplicate subscriptions.
+    if (spynetRealtimeChannel) {
+        await client.removeChannel(spynetRealtimeChannel);
+        spynetRealtimeChannel = null;
+    }
+
+    const tables = [
+        "products",
+        "sales",
+        "transactions",
+        "expenses",
+        "shop_settings",
+        "fund_transactions"
+    ];
+
+    const channel = client.channel("spynet-shop-realtime");
+
+    tables.forEach(tableName => {
+
+        channel.on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: tableName,
+                filter: "shop_id=eq." + SPYNET_SHOP_ID
+            },
+            payload => {
+
+                console.log(
+                    "SPYNET CLOUD CHANGE:",
+                    tableName,
+                    payload.eventType,
+                    payload
+                );
+
+            }
+        );
+
+    });
+
+    spynetRealtimeChannel = channel;
+
+    channel.subscribe(status => {
+        console.log("SPYNET REALTIME STATUS:", status);
+    });
+
+};
 
