@@ -2547,7 +2547,47 @@ async function backupShopData() {
     }
 }
 
-    
+async function uploadShopToCloud() {
+    const button = document.querySelector(
+        'button[onclick="uploadShopToCloud()"]'
+    );
+
+    try {
+        const confirmUpload = confirm(
+            "Upload your existing local shop data to the cloud? " +
+            "This will not intentionally overwrite existing cloud records."
+        );
+
+        if (!confirmUpload) {
+            return;
+        }
+
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Uploading...";
+        }
+
+        const results = await window.SpynetCloud.uploadInitialData();
+
+        let message = "Cloud upload completed successfully!\n\n";
+
+        for (const [table, result] of Object.entries(results)) {
+            message += table + ": " +
+                result.uploaded + "/" + result.local + " uploaded\n";
+        }
+
+        alert(message);
+
+    } catch (error) {
+        alert("Cloud upload failed:\n" + error.message);
+
+    } finally {
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Upload Shop Data to Cloud";
+        }
+    }
+    }    
     
 
     
