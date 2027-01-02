@@ -593,9 +593,11 @@ async function saveSettings(settings) {
         shopName: settings.shopName,
         ownerName: settings.ownerName,
         shopPhone: settings.shopPhone,
-        reinvestment: Number(settings.reinvestment),
-        emergency: Number(settings.emergency),
-        businessExpenses: Number(settings.businessExpenses)
+
+        existingShopInvestment: Number(settings.existingShopInvestment),
+        nextBusinessFund: Number(settings.nextBusinessFund),
+        emergencyReserve: Number(settings.emergencyReserve),
+        ownerAllocation: Number(settings.ownerAllocation)
     });
 
     return new Promise((resolve, reject) => {
