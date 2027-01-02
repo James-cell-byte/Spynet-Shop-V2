@@ -2594,7 +2594,54 @@ async function uploadShopToCloud() {
     }
     }    
     
+async function downloadShopFromCloud() {
 
+    const button = document.querySelector(
+        'button[onclick="downloadShopFromCloud()"]'
+    );
+
+    try {
+        const confirmed = confirm(
+            "Download shop records from the cloud to this phone?\n\n" +
+            "Existing local records will be kept and will not be overwritten."
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Downloading...";
+        }
+
+        const results =
+            await window.SpynetCloud.downloadCloudData();
+
+        let message = "Cloud download completed successfully!\n\n";
+
+        for (const [store, result] of Object.entries(results)) {
+            message += store + ": " +
+                result.downloaded + " downloaded, " +
+                result.skipped + " already existed\n";
+        }
+
+        alert(message);
+
+        location.reload();
+
+    } catch (error) {
+
+        alert("Cloud download failed:\n" + error.message);
+
+    } finally {
+
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Download Shop Data from Cloud";
+        }
+    }
+    }
     
  function startRestoreShopData() {
     document.getElementById("restoreFile").click();
