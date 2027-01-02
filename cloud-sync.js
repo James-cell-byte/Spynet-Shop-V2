@@ -147,7 +147,74 @@ window.SpynetCloud = {
         }
     }
 
-    return results;
+        return results;
+    },
+
+    // DOWNLOAD SHOP DATA FROM CLOUD
+
+    async downloadCloudData() {
+
+        const client = window.supabaseClient;
+
+        if (!client) {
+            throw new Error("Supabase client not found.");
+        }
+
+        await this.testConnection();
+
+        const tables = {
+            products: "products",
+            sales: "sales",
+            transactions: "transactions",
+            expenses: "expenses",
+            settings: "shop_settings",
+            fundTransactions: "fund_transactions"
+        };
+
+        const cloudData = {};
+
+        for (const [localName, tableName] of Object.entries(tables)) {
+
+            const records = [];
+
+            let start = 0;
+            const pageSize = 1000;
+
+            while (true) {
+
+                const { data, error } = await client
+                    .from(tableName)
+                    .select("id, data")
+                    .eq("shop_id", SPYNET_SHOP_ID)
+                    .order("id", { ascending: true })
+                    .range(start, start + pageSize - 1);
+
+                if (error) {
+                    throw new Error(
+                        "Download failed for " + tableName +
+                        ": " + error.message
+                    );
+                }
+
+                for (const row of data) {
+                    if (row.data) {
+                        records.push(row.data);
+                    }
+                }
+
+                if (data.length < pageSize) {
+                    break;
+                }
+
+                start += pageSize;
+            }
+
+            cloudData[localName] = records;
+        }
+
+        return await window.SpynetDB.mergeCloudData(cloudData);
     }
 
 };
+
+
