@@ -2274,23 +2274,39 @@ async function saveSettings() {
         const ownerName = document.getElementById("ownerName").value.trim();
         const shopPhone = document.getElementById("shopPhone").value.trim();
 
-        const reinvestment = Number(document.getElementById("reinvestment").value);
-        const emergency = Number(document.getElementById("emergency").value);
-        const businessExpenses = Number(document.getElementById("businessExpenses").value);
+        const existingShopInvestment = Number(
+            document.getElementById("existingShopInvestment").value
+        );
+
+        const nextBusinessFund = Number(
+            document.getElementById("nextBusinessFund").value
+        );
+
+        const emergencyReserve = Number(
+            document.getElementById("emergencyReserve").value
+        );
+
+        const ownerAllocation = Number(
+            document.getElementById("ownerAllocation").value
+        );
 
         if (!shopName || !ownerName) {
             alert("Please enter the shop name and owner name.");
             return;
         }
 
+        const allocations = [
+            existingShopInvestment,
+            nextBusinessFund,
+            emergencyReserve,
+            ownerAllocation
+        ];
+
         if (
-            !Number.isFinite(reinvestment) ||
-            !Number.isFinite(emergency) ||
-            !Number.isFinite(businessExpenses) ||
-            reinvestment < 0 ||
-            emergency < 0 ||
-            businessExpenses < 0 ||
-            reinvestment + emergency + businessExpenses !== 100
+            allocations.some(value =>
+                !Number.isFinite(value) || value < 0 || value > 100
+            ) ||
+            allocations.reduce((total, value) => total + value, 0) !== 100
         ) {
             alert("Profit allocation must total exactly 100%.");
             return;
@@ -2300,9 +2316,10 @@ async function saveSettings() {
             shopName,
             ownerName,
             shopPhone,
-            reinvestment,
-            emergency,
-            businessExpenses
+            existingShopInvestment,
+            nextBusinessFund,
+            emergencyReserve,
+            ownerAllocation
         });
 
         alert("Shop settings saved successfully!");
@@ -2312,21 +2329,42 @@ async function saveSettings() {
     }
 }
 
+        
+
 async function loadSettings() {
     try {
         const settings = await window.SpynetDB.getSettings();
 
-        if (!settings) return;
+        if (!settings) {
+            document.getElementById("existingShopInvestment").value = 42;
+            document.getElementById("nextBusinessFund").value = 18;
+            document.getElementById("emergencyReserve").value = 10;
+            document.getElementById("ownerAllocation").value = 30;
+            return;
+        }
 
-        document.getElementById("shopName").value = settings.shopName || "";
-        document.getElementById("ownerName").value = settings.ownerName || "";
-        document.getElementById("shopPhone").value = settings.shopPhone || "";
+        document.getElementById("shopName").value =
+            settings.shopName || "";
 
-        document.getElementById("reinvestment").value = settings.reinvestment;
-        document.getElementById("emergency").value = settings.emergency;
-        document.getElementById("businessExpenses").value = settings.businessExpenses;
+        document.getElementById("ownerName").value =
+            settings.ownerName || "";
 
-        } catch (error) {
+        document.getElementById("shopPhone").value =
+            settings.shopPhone || "";
+
+        document.getElementById("existingShopInvestment").value =
+            settings.existingShopInvestment ?? 42;
+
+        document.getElementById("nextBusinessFund").value =
+            settings.nextBusinessFund ?? 18;
+
+        document.getElementById("emergencyReserve").value =
+            settings.emergencyReserve ?? 10;
+
+        document.getElementById("ownerAllocation").value =
+            settings.ownerAllocation ?? 30;
+
+    } catch (error) {
         alert("Could not load settings: " + error.message);
     }
 }
